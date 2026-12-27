@@ -65,6 +65,6 @@ const gate=o=>{const z=cur();if(!z||o.i!=g.st||z.t!='g')return;const n=z.o[o.j],
  if(n==v.i){say('해치','문이 활짝 열렸어!');got(v,!g.bad);pass()}else{g.bad=1;blip(160,.15);back();wrong(EV[n])}};
 const roadEnd=()=>{const i=ROADS.findIndex(r=>r.n==g.n),n=i>=0&&!g.rv?ROADS[i+1]:null,r=g.res.map(([k,o])=>({v:EV[k],o})).sort((a,b)=>a.v.i-b.v.i),bad=r.filter(z=>!z.o).length;mem('save',null);
  book(`<h1>길이 열렸다!</h1><p>${g.n}의 시간 ${r.length}개를 되찾았다.${bad?` ${bad}개는 내일 복습 길에서 다시 만난다.`:' 한 번도 틀리지 않았다!'}</p>${earn((r.length-bad)*5+10,bad?0:1)}<ul>${r.map(({v,o})=>`<li${o?'':' style="background:#7a3a26"'}>${more(v)}</li>`).join('')}</ul>${n?'<button class="next" id="nx">다음 길로: '+n.n+'</button>':''}<button class="next" id="hb">처음 화면으로</button>`);jingle();if(n)$('nx').onclick=()=>walk(n);$('hb').onclick=hub};
-const walk=r=>road(r.l.map(v=>v.i),r.e,r.n);
+const walk=r=>{if(!GD.play('r'+r.n,'시간의 길: '+r.n,hub))return;road(r.l.map(v=>v.i),r.e,r.n)};
 const nextRoad=()=>ROADS.find(r=>r.l.some(v=>!seen(v)));
 const review=()=>{const l=due().slice(0,10).sort((a,b)=>a.i-b.i);road(l.map(v=>v.i),l[l.length/2|0].e,'복습 길',1)};

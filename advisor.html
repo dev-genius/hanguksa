@@ -68,6 +68,8 @@ a{color:inherit}
 <p>시대를 고르고, 그 자리에서 직접 결정한다.</p>
 </section>
 </main>
+<script>window.gdName=()=>"어전의 참모"</script>
+<script src="guard.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),SI='https://sillok.history.go.kr/id/';
@@ -221,7 +223,7 @@ const recBox=r=>{const x=REC[r];return `<div class="rec"><p class="t">${x.t}</p>
 const V={
  title(){pic('title','',1);const s=mem('save'),n=Object.keys(seen).length,can=s&&s.at!='title'&&s.at!='dol'&&s.step!='end'&&!(s.dol&&s.dol.i>5),best=(mem('dolf')||[]).length;$('bar').hidden=true;
   $('body').innerHTML=`<h1>어전의 참모</h1><p>결말을 아는 당신이 임금 곁에 선다. 말로만 역사를 바꿔 보자.</p>${can?`<button class="go" id="cont">이어서 하기: ${s.at=='dol'?'고인돌':'선조의 파천'}</button>`:''}<button class="opt" id="new"><b>임금이 도성을 떠나다</b><span>조선, 1592년 · 임금에게 조언한다 · 5~10분${n?` · 결말 ${n}/${Object.keys(END).length}`:''}</span></button><p class="note">시제품입니다. 인물의 대사와 바뀐 역사는 지어낸 것이고, 초록 상자만 실제 기록과 연구 내용을 요약했습니다.</p><button class="plain" id="back">게임 모음으로 돌아가기</button>`;
-  if(can)$('cont').onclick=()=>{v=s;draw()};$('new').onclick=()=>{v=fresh();v.at='s1';v.step='how';draw()};
+  if(can)$('cont').onclick=()=>{v=s;draw()};$('new').onclick=()=>{if(!GD.play('king','어전의 참모'))return;v=fresh();v.at='s1';v.step='how';draw()};
   $('back').onclick=()=>{location.href='index.html'}},
  dol(){const g=v.dol,d=DOL[g.i],get=x=>typeof x=='function'?x(g):x;
   if(!d){pic('dol','완성한 고인돌',1);const fn=(mem('dolf')||[]).length,tb=g.p[0]==0;
@@ -241,7 +243,7 @@ const V={
  res(){const s=S[v.at],r=v.res;pic(r.fire?'fire':s.art,s.day);put(`<h2>${r.auto?'임금이 결정했다':r.ok?'임금이 받아들였다':'임금이 듣지 않았다'}</h2><p>${r.t}</p><p class="chg">${r.e.map((n,i)=>n?`<span>${N[i]} ${n>0?'+':'−'}${Math.abs(n)}</span>`:'').join('')}${r.z?`<span>의심 ${v.sus}/3</span>`:''}</p>${r.z&&v.sus==2?'<p class="note">신하들이 당신을 보며 수군거린다. 한 번만 더 맞히면 위험하다.</p>':''}${recBox(s.rec)}<button class="go">다음으로</button>`);
   on('.go',()=>{const n=val(s.next);if(v.sus>=3)fin('jail');else if(v.st[0]<=22)fin('out');else if(n=='end')fin(judge());else{v.at=n;v.step='pick';draw()}})},
  end(){const e=END[v.end];pic(e[2],'결말',1);put(`<h2>${e[0]}</h2><p>${e[1]}</p><p class="note">${v.pay||''} · 본 결말 ${Object.keys(seen).length}/${Object.keys(END).length}</p><button class="go" id="re">다시 어전으로</button><h2 style="font-size:22px;margin-top:8px">당신이 올린 말</h2><ul class="log">${v.log.map(l=>`<li><b>${l[0]}</b>${l[1]}</li>`).join('')}</ul><button class="plain" id="home">첫 화면</button>`);
-  $('re').onclick=()=>{v=fresh();v.at='s1';v.step='pick';draw()};$('home').onclick=()=>{v=fresh();draw()}}};
+  $('re').onclick=()=>{if(!GD.play('king','어전의 참모'))return;v=fresh();v.at='s1';v.step='pick';draw()};$('home').onclick=()=>{v=fresh();draw()}}};
 const settle=m=>{const o=S[v.at].o[v.o],ok=o.auto||v.st[0]+(m=='z'?22:m==o.best?15:0)>=val(o.d),e=ok?o.e:o.n;
  if(m=='z')v.sus++;v.st=v.st.map((n,i)=>clamp(n+e[i]));const f=ok?o.f:o.nf;if(f)v.f[f]=1;if(!o.auto&&ok)v.f.won=(v.f.won||0)+1;
  v.log.push([o.b,o.auto?(o.diff?'임금의 뜻과 어긋났다':'임금의 뜻과 같았다'):ok?'받아들여졌다':'버려졌다']);

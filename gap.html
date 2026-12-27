@@ -679,6 +679,7 @@
     </div>
   </div>
 
+  <script src="guard.js"></script>
   <script src="data.js"></script>
   <script>
     /**
@@ -1190,7 +1191,11 @@
       return `${pair.b.name} 이후`;
     }
 
+    window.gdName = () => '역사 틈새 방어전';
+    addEventListener('gdlock', () => { if (state.mode === 'playing') { state.mode = 'paused'; screenPause.classList.remove('hidden'); } });
+
     function startStage(stageIdx, isReview = false, reviewList = null) {
+      if (!isReview && !GD.play('gap' + stageIdx, '틈새 방어전: ' + STAGES[stageIdx].name)) return;
       state.stageIndex = stageIdx;
       state.isReviewMode = isReview;
       const st = STAGES[stageIdx];
