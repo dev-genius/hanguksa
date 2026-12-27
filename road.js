@@ -6,15 +6,15 @@ const LOOK=[
  {b:'#a3b060',n:'고려 상인',c:'#6a5a9a',h:{hat:'off'},d:'temple'},{b:'#84b862',n:'조선 선비',c:'#e8e2d2',h:{hat:'gat'},d:'hanok'},{b:'#8aa85a',n:'장터 상인',c:'#c98a5a',h:{hat:'gat'},d:'stall'},
  {b:'#9aa86a',n:'신문 파는 아이',c:'#d9a0a8',h:{},d:'lamp'},{b:'#8f9a72',n:'학생',c:'#2a2f3a',h:{hat:'cap'},d:'brick'},{b:'#86a878',n:'사진 찍는 사람',c:'#c8553a',h:{},d:'bld'}];
 const HOLD=[['이 일을 뭐라고 하더라?'],['이름이 떠오르지 않아.'],['글자가 지워져서 읽을 수가 없어.']];
-const segs=ERAS.map((_,e)=>{const l=EV.filter(v=>v.e==e),n=Math.max(1,Math.round(l.length/9)),r=[];for(let i=0;i<n;i++)r.push(l.slice(Math.round(l.length*i/n),Math.round(l.length*(i+1)/n)));return r});
-const ROADS=segs.flatMap((s,e)=>s.map((l,i)=>({e,l,n:`${ERAS[e][0]}${s.length>1?` ${i+1}`:''}`})));
+const segs=ERAS.map((_,e)=>{return[0,1].map(h=>{const l=EV.filter(v=>v.e==e&&!!v.th==!!h),n=Math.max(1,Math.round(l.length/9)),r=[];for(let i=0;i<n;i++)r.push(l.slice(Math.round(l.length*i/n),Math.round(l.length*(i+1)/n)));return r})});
+const ROADS=segs.flatMap((p,e)=>p.flatMap((s,h)=>s.map((l,i)=>({e,l,n:`${ERAS[e][0]}${h?' · 제도와 문화':''}${s.length>1?` ${i+1}`:''}`}))));
 const plan=l=>{const s=[],pt='pgopgpg';let i=0,k=0;while(i<l.length){let t=pt[k++%7];const a=l.slice(i,i+3).map(n=>EV[n]);if(t=='o'&&(a.length<3||a.some(v=>v.ap)||new Set(a.map(v=>v.y)).size<3))t='p';s.push({t,v:t=='o'?l.slice(i,i+3):[l[i]]});i+=t=='o'?3:1}return s};
 const opts=(v,n)=>{const q=Q.what(v).o;return mix([q.find(o=>o.ok),...q.filter(o=>!o.ok).slice(0,n-1)]).map(o=>EV.findIndex(e=>e.t==o.t))};
-const road=(l,e,n,rv)=>{const s=plan(l).map((z,i)=>z.t=='g'?{...z,o:opts(EV[z.v[0]],3)}:z.t=='o'?{...z,o:mix(z.v),x:9}:{...z,x:[9,6,12][(i+l[0])%3]});go({c:RI,st:0,e,n,rv:rv?1:0,s,px:9,py:s.length*RH+3,d:0,rd:0,bad:0,lit:[],res:[],fol:[]})};
+const road=(l,e,n,rv)=>{const s=plan(l).map((z,i)=>z.t=='g'?{...z,o:opts(EV[z.v[0]],3)}:z.t=='o'?{...z,o:mix(z.v),x:9}:{...z,x:[9,6,12][(i+l[0])%3]});go({c:RI,ev:EV.length,st:0,e,n,rv:rv?1:0,s,px:9,py:s.length*RH+3,d:0,rd:0,bad:0,lit:[],res:[],fol:[]})};
 const RY_=i=>(g.s.length-i)*RH-2,NO3=['①','②','③'];
-const same=v=>`${v.lb}${v.k?`, ${v.k} 때`:''}의 일이다.`;
+const same=v=>v.th?`갈래: ${v.lb}${v.k?` · ${v.k} 때`:''}`:`${v.lb}${v.k?`, ${v.k} 때`:''}의 일이다.`;
 const got=(v,ok)=>{g.res.push([v.i,ok?1:0]);mark(v,ok);q.push({who:v.t,t:same(v),f:1})};
-const wrong=o=>say(`${o.t}은(는) 다른 일이다`.replace('은(는)',((o.t.replace(/[『』]/g,'').slice(-1).charCodeAt(0)-44032)%28)&&/[가-힣]$/.test(o.t.replace(/[』]/g,''))?'은':'는'),`${o.lb}. ${o.f}`);
+const wrong=o=>say(`${o.t}은(는) ${o.th?'다른 것':'다른 일'}이다`.replace('은(는)',((o.t.replace(/[『』]/g,'').slice(-1).charCodeAt(0)-44032)%28)&&/[가-힣]$/.test(o.t.replace(/[』]/g,''))?'은':'는'),`${o.lb}. ${o.f}`);
 const pass=()=>then(()=>{g.st++;g.rd=0;g.bad=0;g.lit=[];blip(660,.1);blip(880,.12,.1)});
 const cur=()=>g.s[g.st];
 const pup=(a,b,d,w)=>{const m=d!=3,X=(p,q)=>a+(m?p:16-p-q),t=calm?0:fr,l=w&&(t>>2&1),F=(c,p,o,W,H)=>P(c,X(p,W),b+o,W,H),wg=Math.sin(t/7)*.8;
@@ -41,7 +41,7 @@ target(o){const z=cur();if(!z)return o.id=='end';if(o.i!==g.st)return false;retu
 use(o){const z=cur(),L=LOOK[g.e];
  if(o.id=='end')return z?say('기념비','아직 글자가 비어 있다. 아래에서부터 길을 열어 오자.'):(say('기념비','지워졌던 시간이 다시 새겨진다!'),later(roadEnd));
  if(o.k=='man'){if(o.dn||o.i!=g.st)return say(L.n,'덕분에 기억났어. 고마워!');const v=EV[z.v[0]];
-  const t=()=>ask(L.n,`${v.f} ${HOLD[o.i%3][0]}`,z.a.map(n=>[EV[n].t,()=>{if(n==v.i){say(L.n,'맞아, 그거야! 자, 지나가.');got(v,!g.bad);pass()}else{g.bad=1;wrong(EV[n]);t()}}]));if(!z.a)z.a=opts(v,4);t()}
+  const t=()=>ask(L.n,`${v.f} ${v.th&&o.i%3==0?'이걸 뭐라고 하더라?':HOLD[o.i%3][0]}`,z.a.map(n=>[EV[n].t,()=>{if(n==v.i){say(L.n,'맞아, 그거야! 자, 지나가.');got(v,!g.bad);pass()}else{g.bad=1;wrong(EV[n]);t()}}]));if(!z.a)z.a=opts(v,4);t()}
  else if(o.k=='sign'){if(o.i==g.st)read();else say('표지판','글자가 희미하다.')}
  else if(o.k=='gate')gate(o);
  else if(o.k=='lan'){const v=EV[o.n];if(o.i!=g.st||o.on)return say(v.t,`${v.lb}. ${v.f}`);
