@@ -679,7 +679,7 @@
     </div>
   </div>
 
-  <script src="guard.js"></script>
+  <script src="guard.js"></script><script src="sync.js"></script>
   <script src="data.js"></script>
   <script>
     /**
@@ -1268,6 +1268,7 @@
     }
 
     function recordWrong(ev) {
+      GD.miss(ev.name);
       if (!state.wrongEvents.some(w => w.name === ev.name)) {
         state.wrongEvents.push(ev);
       }

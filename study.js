@@ -3,7 +3,7 @@ const EXAM=new Date(2027,1,13),DAY=()=>{const d=new Date();return Math.round(Dat
 const GAP=[1,2,4,7,12,20];
 let srs=mem('srs')||{};
 const seen=v=>!!srs[v.t],due=()=>EV.filter(v=>srs[v.t]&&srs[v.t][1]<=DAY()).sort((a,b)=>srs[a.t][1]-srs[b.t][1]);
-const mark=(v,ok)=>{const s=srs[v.t];
+const mark=(v,ok)=>{const s=srs[v.t];if(!ok)GD.miss(v.t);
  const b=ok?Math.min((s?s[0]:0)+1,GAP.length-1):0;if(s&&ok&&s[1]>DAY())return;srs[v.t]=[b,DAY()+GAP[b]];mem('srs',srs)};
 const pick=(a,n)=>{a=[...a];const r=[];while(n--&&a.length)r.push(a.splice(Math.random()*a.length|0,1)[0]);return r},mix=a=>pick(a,a.length);
 const more=v=>`<b>${v.t}</b> · ${v.lb}${v.k?' · '+v.k:''}`;
