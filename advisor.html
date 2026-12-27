@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>어전의 참모</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#4a1416;--wood:#6f2020;--deep:#2f0c0f;--paper:#f6f1ea;--ink:#241314;--jade:#7fd6b8;--jadeD:#17614d;--soft:#e9c9c2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--paper);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,.t{font-family:"Song Myung","Noto Serif KR",serif;font-weight:400;line-height:1.15;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:48px;text-align:left}
+:focus-visible{outline:3px solid var(--jade);outline-offset:2px}
+a{color:inherit}
+#app{height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;background:var(--wall);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(min-width:560px){#app{box-shadow:0 0 0 10px var(--wood),0 0 60px #000}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#bar{background:var(--deep);padding:calc(8px + env(safe-area-inset-top,0px)) 16px 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#bar[hidden]{display:none}
+#body>*{flex:none}
+#bar div{font-size:14px}
+#bar b{float:right;font-weight:700}
+#bar i{display:block;height:6px;background:#5d2224;border-radius:3px;margin-top:4px;overflow:hidden}
+#bar i::after{content:"";display:block;height:100%;width:var(--v);background:var(--c);transition:width .6s}
+#pic{flex:0 0 36%;position:relative;overflow:hidden;background:#1d2b38}
+#pic.big{flex-basis:52%}
+#pic svg{width:100%;height:100%;display:block}
+.rain{animation:rain .7s linear infinite}
+@keyframes rain{to{transform:translate(-20px,60px)}}
+#date{position:absolute;left:0;bottom:0;background:var(--wood);padding:5px 16px;font-size:15px}
+#date:empty{display:none}
+#snd{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top,0px));background:#2f0c0fd9;border-radius:24px;padding:0 15px;min-height:44px;font-size:14px}
+#body{flex:1;overflow-y:auto;padding:18px 18px 22px;display:flex;flex-direction:column;gap:13px}
+#body h1{font-size:46px}
+#body h2{font-size:28px}
+.say{background:var(--paper);color:var(--ink);padding:12px 15px;border-radius:4px 16px 16px 16px}
+.say b{display:block;color:#8d2323;font-size:14px}
+.opt{background:var(--wood);padding:12px 15px;border-radius:10px;width:100%}
+.opt:hover{background:#852a29}
+.opt b{display:block;font-weight:700}
+.opt span{display:block;font-size:14px;color:var(--soft)}
+.go{background:var(--jade);color:#0c2b22;font-weight:700;text-align:center;border-radius:10px;padding:10px 16px;width:100%}
+.go:hover{background:#a2e7cf}
+.plain{background:none;text-decoration:underline;text-align:center;width:100%;font-size:15px;color:var(--soft)}
+.rec{background:var(--jadeD);padding:14px 16px;border-radius:10px}
+.rec .t{font-size:20px;margin-bottom:6px}
+.rec q{display:block;quotes:none;font:18px/1.5 "Noto Serif KR",serif;margin:8px 0;color:#d5fff0}
+.rec small,.note{font-size:14px;color:#d3ebe3}
+.note{color:var(--soft)}
+.chg{display:flex;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:700}
+.chg span{background:var(--deep);padding:3px 11px;border-radius:20px}
+.log{display:grid;gap:9px;padding:0;margin:0;list-style:none}
+.log li{background:var(--wood);border-radius:10px;padding:10px 14px;font-size:15px}
+.log b{display:block}
+</style>
+</head>
+<body>
+<main id="app">
+<div id="bar" hidden></div>
+<div id="pic" class="big"></div>
+<section id="body" aria-live="polite">
+<h1>어전의 참모</h1>
+<p>시대를 고르고, 그 자리에서 직접 결정한다.</p>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),SI='https://sillok.history.go.kr/id/';
+/* ───────── 그림 ───────── */
+const person=(x,y,s,o)=>{const r=o.r,d=o.d,f=o.f||'#e8bd98';
+ const hat={king:`<path d="M-20-66q0-26 20-26t20 26z" fill="#1c1517"/><path d="M-13-80q-2-24 13-24t13 24z" fill="#2a2024"/><path d="M-12-88q-9-5-7-14 8 1 12 8zM12-88q9-5 7-14-8 1-12 8z" fill="#4a3a3f"/>`,
+  off:`<path d="M-20-66q0-20 14-20 2-12 12-12 13 0 14 32z" fill="#1c1517"/><path d="M-19-74q-24-7-28 1 6 8 28 5zM19-74q24-7 28 1-6 8-28 5z" fill="#33262a"/>`,
+  gen:`<path d="M-21-64q0-32 21-34 21 2 21 34z" fill="#6d7780"/><path d="M0-98q16 2 21 34H6z" fill="#4c555e"/><path d="M-2-120h4v24h-4z" fill="#c9ced2"/><path d="M0-122q16 4 10 18l-9-4z" fill="#c8322c"/><path d="M-24-66h48v6h-48z" fill="#c9a24a"/>`,
+  you:`<path d="M-44-70q44-13 88 0-44 9-88 0z" fill="#17191d"/><path d="M-17-72l3-28h28l3 28z" fill="#2a2e35"/>`}[o.h];
+ const beard=o.b?`<path d="M-9-41q9 6 18 0l-4 ${o.b}q-5 8-10 0z" fill="${o.bc||'#2b2020'}"/>`:'';
+ return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-58 70Q-56-22-16-30H16Q56-22 58 70z" fill="${r}"/><path d="M10-30h6Q56-22 58 70H26Q30 10 10-30z" fill="${d}"/><path d="M-11-32L0-12 11-32z" fill="#f6f1ea"/>${o.h=='king'?'<circle cx="0" cy="16" r="17" fill="#d9ae4e"/><path d="M-9 20q3-15 10-9t8-4q-1 16-9 11t-9 2z" fill="#a87522"/>':o.h=='off'?'<path d="M-13 2h26v24h-26z" fill="#e8dcc0"/><path d="M-7 20q3-13 7-7t7-6q-1 14-7 12z" fill="#7a8f9d"/>':o.h=='gen'?'<g fill="#c9a24a"><circle cx="-24" cy="10" r="3"/><circle cx="-8" cy="10" r="3"/><circle cx="8" cy="10" r="3"/><circle cx="24" cy="10" r="3"/><circle cx="-16" cy="28" r="3"/><circle cx="0" cy="28" r="3"/><circle cx="16" cy="28" r="3"/></g>':''}<path d="M-18-66h36q2 34-18 36-20-2-18-36z" fill="${f}"/><path d="M6-66h12q2 34-18 36 10-10 6-36z" fill="#c9926d" opacity=".55"/><g fill="none" stroke="#2b1b1b" stroke-width="2.2" stroke-linecap="round"><path d="M-12-60l8 ${o.w?-3:1}M12-60l-8 ${o.w?-3:1}"/></g><circle cx="-7" cy="-53" r="2" fill="#241314"/><circle cx="7" cy="-53" r="2" fill="#241314"/>${beard}${hat}</g>`};
+const P={king:(x,y,s,w=1)=>person(x,y,s,{r:'#b3231f',d:'#7f1614',h:'king',b:14,w}),
+ red:(x,y,s,b=18,c)=>person(x,y,s,{r:'#8f3b56',d:'#66263b',h:'off',b,bc:c,w:1}),
+ blue:(x,y,s,b=12,c)=>person(x,y,s,{r:'#2f5f86',d:'#1f4361',h:'off',b,bc:c,w:1}),
+ gen:(x,y,s)=>person(x,y,s,{r:'#5b3a2a',d:'#3d251b',h:'gen',b:16}),
+ you:(x,y,s)=>person(x,y,s,{r:'#e6e8e6',d:'#b9c3c4',h:'you'})};
+const sky=(a,b)=>`<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/>`;
+const rain=()=>{let p='';for(let i=0;i<70;i++){const x=(i*67)%440,y=(i*41)%360-60;p+=`M${x} ${y}l-6 18`}return `<path class="rain" d="${p}" stroke="#cfe0ea" stroke-width="1.3" opacity=".5"/>`};
+const roof=(x,y,w,c='#26343c')=>`<path d="M${x-w} ${y}q${w*.35}-6 ${w*.5}-${w*.34}h${w}q${w*.15} ${w*.28} ${w*.5} ${w*.34}l-6 8H${x-w+6}z" fill="${c}"/><path d="M${x-w*.5} ${y-w*.34}h${w}v-6h-${w}z" fill="#465860"/><path d="M${x-w+6} ${y+8}h${2*w-12}v7H${x-w+6}z" fill="#3c8a72"/>`;
+const hall=(x,y,w,h)=>{let c='';for(let i=0;i<6;i++)c+=`<path d="M${x-w*.8+i*w*.305} ${y+15}h9v${h}h-9z" fill="#8e2b26"/>`;return `<path d="M${x-w*.8} ${y+15}h${w*1.6}v${h}h-${w*1.6}z" fill="#e2a85c"/><path d="M${x} ${y+15}h${w*.8}v${h}h-${w*.8}z" fill="#c98842"/>${c}${roof(x,y,w)}`};
+const room=`<rect width="400" height="300" fill="#5e1b1c"/><path d="M95 0h210v190H95z" fill="#22496a"/><circle cx="150" cy="38" r="17" fill="#e4523c"/><circle cx="250" cy="38" r="17" fill="#f3ede0"/><path d="M95 150l32-62 22 34 24-70 27-34 27 34 24 70 22-34 32 62v40H95z" fill="#2f7a68"/><path d="M200 18l27 34 24 70 22-34 32 62v40H200z" fill="#215c50"/><path d="M95 170q18-12 35 0t35 0 35 0 35 0 35 0 35 0v30H95z" fill="#dfe9ea"/><path d="M60 0h26v300H60zM314 0h26v300h-26z" fill="#8e2b26"/><path d="M0 0h400v14H0z" fill="#3c8a72"/><path d="M0 218h400v82H0z" fill="#3a1011"/>`;
+const ART={
+ title:()=>sky('#152231','#4b5d6c')+`<path d="M0 170l70-60 60 40 80-80 90 78 100-50v210H0z" fill="#22323f"/>`+hall(200,150,150,80)+`<path d="M0 240h400v60H0z" fill="#58666c"/><path d="M130 240h140l30 60H100z" fill="#76858a"/>`+P.king(200,262,.72)+P.you(292,285,.85)+rain(),
+ send:()=>sky('#e88f5f','#f6d9a4')+`<path d="M0 160l90-60 70 44 90-74 150 90v140H0z" fill="#b5644a"/>`+hall(95,130,95,90)+`<path d="M0 226h400v74H0z" fill="#a4714c"/>`+P.king(95,262,.95,0)+P.gen(275,262,1.05)+`<path d="M322 120h5v170h-5z" fill="#4b2a1c"/><path d="M327 122h60l-14 22 14 22h-60z" fill="#b3231f"/>`,
+ court:()=>room+P.king(200,190,.92)+P.red(70,270,.95,24,'#d8d4cd')+P.blue(335,270,.95),
+ night:()=>room+`<rect width="400" height="300" fill="#120a1c" opacity=".45"/><circle cx="200" cy="170" r="130" fill="#f0b55e" opacity=".2"/>`+P.king(140,205,1)+P.blue(290,262,1.05,0)+`<path d="M36 190h6v90h-6z" fill="#2a1512"/><path d="M39 160q13 16 0 30-13-14 0-30z" fill="#ffd27a"/>`,
+ han:()=>sky('#4a6072','#a9b6b6')+`<path d="M0 130l80-40 90 36 110-56 120 62v60H0z" fill="#3e5560"/><path d="M0 170h400v130H0z" fill="#6f8f9b"/><path d="M0 190q50-8 100 0t100 0 100 0 100 0M0 215q50-8 100 0t100 0 100 0 100 0" stroke="#a7c0c7" fill="none" stroke-width="3"/><path d="M200 196h90l-14 18h-62zM310 180h60l-9 12h-42z" fill="#4d3022"/><path d="M0 246q200-26 400 0v54H0z" fill="#5a4a38"/>`+P.gen(85,264,1)+P.blue(310,276,.9)+rain(),
+ fire:()=>sky('#2a0e12','#c1492b')+hall(130,150,110,80)+hall(330,170,70,60)+`<path d="M60 150q10-50 30-64 2 26 18 30 0-40 24-60 4 46 26 52 6-20 18-28 4 50 4 70z" fill="#ff8a3c"/><path d="M90 150q8-26 20-34 6 16 16 16 4-22 14-30 6 30 14 48z" fill="#ffd27a"/><path d="M0 236h400v64H0z" fill="#260a0c"/>`,
+ river:()=>sky('#0b1118','#1d2c38')+`<path d="M0 140l110-40 120 34 170-46v80H0z" fill="#111b24"/><path d="M0 165h400v135H0z" fill="#1c303d"/><path d="M0 200q50-7 100 0t100 0 100 0 100 0M0 262q50-7 100 0t100 0 100 0 100 0" stroke="#3b5665" fill="none" stroke-width="3"/>`+P.king(170,205,.7)+P.red(245,208,.66)+`<path d="M85 225h240l-34 38H120z" fill="#432a1f"/><path d="M85 225h240l-6 8H92z" fill="#6b4531"/>`+rain(),
+ inn:()=>sky('#7f97a4','#e5cdb0')+`<path d="M0 150l90-50 80 38 110-64 120 70v80H0z" fill="#5f7a7c"/>`+hall(200,120,170,110)+`<path d="M0 236h400v64H0z" fill="#8d7355"/>`+P.king(200,232,.95)+P.red(75,268,.95)+P.blue(325,268,.95,16),
+ gate:()=>sky('#58201c','#e0713a')+hall(200,85,120,42)+`<path d="M0 142h400v110H0z" fill="#8b857c"/><path d="M200 142h200v110H200z" fill="#6f6a63"/><path d="M0 142h400v8H0z" fill="#b8b1a5"/><path d="M165 252v-52q35-40 70 0v52z" fill="#35100f"/><path d="M0 250h400v50H0z" fill="#3a2119"/>`+P.gen(80,268,.95)+P.king(320,262,.9)};
+/* ───────── 고인돌 만들기 ───────── */
+const stone=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+const DOLS={t:`<ellipse cx="205" cy="246" rx="120" ry="10" fill="#000" opacity=".28"/>${stone('M138 160l22-4 4 88h-30z','#8d8a86')}${stone('M160 156l10 6 2 80-8 2z','#66625f')}${stone('M250 158l22 4 6 82h-32z','#8d8a86')}${stone('M272 162l9 5 4 74-7 3z','#66625f')}${stone('M84 136q30-24 120-24 88 0 124 22l-8 24q-60 10-124 8-70-2-108-10z','#b3aea6')}${stone('M88 154q50 12 112 12 66 0 122-9l6-23q-50 14-122 14-74 0-122-12z','#7a7570')}`,
+ b:`<ellipse cx="205" cy="248" rx="130" ry="10" fill="#000" opacity=".28"/>${[118,176,236,288].map(x=>stone(`M${x-13} 246l3-24 20-2 6 26z`,'#6f6a66')).join('')}${stone('M82 214q-6-62 56-84 72-20 132 2 58 22 56 80-24 16-122 16-92 0-122-14z','#b3aea6')}${stone('M82 214q-2-24 6-42 40 22 116 22 80 0 118-26 6 18 4 44-24 16-122 16-92 0-122-14z','#837e78')}`,
+ g:`<ellipse cx="205" cy="250" rx="126" ry="8" fill="#000" opacity=".28"/>${stone('M88 244q0-38 46-48 70-12 140 0 48 10 48 46-26 10-118 10t-116-8z','#b3aea6')}${stone('M88 244q0-14 6-24 50 16 112 16 68 0 110-18 6 10 6 24-26 10-118 10t-116-8z','#837e78')}`};
+const folk=(x,y,s,c,k=0)=>`<g transform="translate(${x} ${y}) scale(${s}) rotate(${k})"><path d="M-13 40q-2-34 13-40 15 6 13 40z" fill="${c}"/><path d="M-13 20h26v5h-26z" fill="#4a3020"/><circle cy="-9" r="9" fill="#d9a77e"/><path d="M-10-9q0-13 10-13t10 13q-4-6-10-6t-10 6z" fill="#231815"/><circle cx="0" cy="-23" r="5" fill="#231815"/></g>`;
+const dolArt=()=>{const g=v&&v.dol||{p:[0]},p=g.p,site=p[1],bad=g.bad;
+ let h=sky('#d9774f','#f7d79b')+`<circle cx="318" cy="66" r="26" fill="#fff1c9"/>`;
+ if(site===1)h+=`<path d="M-10 300L150 70l60 70 60-50 150 210z" fill="#6b5148"/><path d="M150 70l60 70 60-50 150 210H230z" fill="#543d37"/>`;
+ else if(site===2)h+=`<path d="M0 170h400v130H0z" fill="#8f7a68"/><path d="M0 170h400v26H0z" fill="#7fa7ad"/><path d="M30 230q40-8 80 0M220 214q50-8 100 0M120 272q60-9 130 0" stroke="#6d5a4b" stroke-width="5" fill="none"/>`;
+ else h+=`<path d="M0 160l80-46 70 34 100-52 150 70v134H0z" fill="#b0664c"/><path d="M0 190q60-14 130-4 60 10 270-6v40H0z" fill="#79a3a8"/><path d="M0 214q120-34 220-14 90 14 180-4v104H0z" fill="#8a7a3c"/><path d="M0 250q200-22 400 0v50H0z" fill="#6e6130"/>`;
+ const t='tbg'[p[2]];
+ if(site===2&&p.length>1)h+=`<g transform="translate(20 86) rotate(9 200 200)">${DOLS.b}</g><path d="M0 262h400v38H0z" fill="#8f7a68"/>`;
+ else if(p.length==4||(bad&&g.i==3))h+=`<g transform="translate(150 118) scale(.55)">${DOLS.g}</g><path d="M190 238H70" stroke="#4a3020" stroke-width="3"/>${[72,100,128,156].map((x,i)=>folk(x,214,.95,['#efe3cf','#c98a5a','#efe3cf','#a55f45'][i],-14)).join('')}`;
+ else if(t)h+=DOLS[t];
+ if(p.length>=5&&!bad)h+=`<path d="M0 262h400v38H0z" fill="#3b2a1d"/><path d="M130 266h150v28H130z" fill="#6b5746"/><path d="M146 281q14-12 26-3 8-9 34-1v7q-26 7-34-1-12 8-26-2z" fill="#4fa38a"/><path d="M206 277h18v8h-18z" fill="#2f6e5c"/><path d="M236 280l26-5 6 5-6 5z" fill="#c4bfb6"/>`;
+ if(p.length<2)h+=folk(120,214,1.5,'#efe3cf')+folk(176,222,1.35,'#a55f45')+folk(228,216,1.45,'#c98a5a');
+ return h};
+ART.dol=dolArt;
+const DOL=[{q:'족장이 세상을 떠났다. 큰 돌무덤을 세워야 한다. 당신의 마을은 어디인가?',o:[['한강 어귀, 강화',1,''],['남쪽 들녘, 고창',1,'']]},
+ {q:'어디에 세울까? 돌을 가져올 일도 생각해야 한다.',o:[['물가 가까운 나지막한 언덕',1,'덮개돌을 구할 곳이 가깝고 마을에서도 잘 보인다. 고인돌은 주로 강가의 평지, 언덕, 산기슭에 있다.'],['높은 바위산 꼭대기',0,'사람들이 돌을 끌다 지쳐 주저앉았다. 실제 고인돌도 덮개돌을 구할 수 있는 곳에서 멀지 않은 자리에 있다.'],['물 빠진 갯벌 한가운데',0,'돌이 천천히 기울더니 진흙 속으로 가라앉았다. 실제 고인돌은 주로 강가의 평지와 언덕, 산기슭에서 발견된다.']]},
+ {q:'어떤 모양으로 세울까? 이 고장 사람들이 많이 세운 모양을 찾아보자.',o:[['높은 탁자 모양: 판돌을 세우고 넓적한 돌을 얹는다',d=>d.p[0]==0,d=>d.p[0]==0?'탁자식이다. 무덤방이 땅 위로 드러난다. 주로 한강 이북에 많아 북방식이라고도 한다. 강화 부근리 고인돌이 대표다.':'탁자식은 고창에도 있지만 주로 한강 이북에 많다. 이 고장 사람들이 더 많이 세운 모양은 따로 있다.'],['바둑판 모양: 낮은 받침돌 위에 두툼한 돌을 얹는다',d=>d.p[0]==1,d=>d.p[0]==1?'바둑판식이다. 무덤방은 땅속에 있고 그 위에 받침돌과 덮개돌을 놓는다. 한강 이남, 특히 호남에 많아 남방식이라고도 한다.':'바둑판식은 주로 한강 이남, 특히 호남에 많다. 이 고장을 대표하는 모양은 따로 있다.'],['받침 없이: 땅속 무덤방을 큰 돌로 바로 덮는다',0,'개석식이다. 실제로 있는 모양이지만 이 고장을 대표하는 모습은 아니다. 받침돌이 없는 것이 특징이다.']]},
+ {q:'커다란 덮개돌을 옮겨야 한다. 어떻게 할까?',o:[['여럿이 밧줄로 끌고 지렛대로 민다',1,'온 마을이 줄을 잡았다. 이렇게 많은 사람을 부릴 수 있었다는 것이 곧 힘 있는 지배자가 있었다는 증거다.'],['쇠로 만든 수레에 싣는다',0,'쇠가 없다. 지금은 청동기 시대이고, 철기는 더 뒤에 나온다.'],['잘게 부수어 나른다',0,'옮기기는 쉬웠지만 덮개돌이 사라졌다. 실제로는 300톤에 이르는 덮개돌도 있다. 크기가 곧 족장의 힘이었다.']]},
+ {q:'마지막이다. 무덤에 무엇을 함께 묻을까?',o:[['비파형 동검과 간돌검',1,'고인돌에서 나온 껴묻거리다. 가장 흔한 것은 간돌검과 간돌화살촉이고, 비파형 동검은 남해안 쪽 고인돌에서 여럿 나왔다.'],['쇠칼과 쇠낫',0,'철기는 아직 없다. 철기 시대의 물건이다.'],['빗살무늬 토기',0,'빗살무늬 토기는 앞선 신석기 시대를 대표한다. 청동기 시대의 토기는 민무늬 토기다.']]},
+ {q:'고인돌이 섰다. 이 돌은 어떤 사회가 만들었을까?',o:[['모두가 평등하고 떠돌며 사냥하던 사회',0,'구석기 시대의 모습이다.'],['지배자가 나타나고 계급이 생긴 사회',1,'맞다. 큰 무덤은 많은 사람을 부릴 수 있는 지배자의 권위를 보여 준다.'],['왕이 관리를 보내 온 나라를 다스린 사회',0,'중앙 관리를 보내는 나라는 훨씬 뒤에 나온다.']]}];
+/* ───────── 이야기 ─────────
+ d: 설득 문턱, best: 잘 통하는 설득(w 병세, p 백성), ok/no: 받아들임/거절 결과, e: [신임,민심,방비] */
+const REC={
+ a17:{t:'신립은 들판을 택했다',s:'선조실록 1592년 4월 17일',id:'kna_12504017_004',q:'砬至忠州, 諸將皆欲據鳥嶺之險',b:'장수들은 새재의 험한 지형에 기대자고 했으나 신립은 듣지 않았다. 군대는 충주에서 크게 무너졌고 신립은 물에 몸을 던졌다. 이 기사는 17일자에 실렸지만, 본문은 27일의 일로 적는다.',x:['kna_12504017_005','같은 날, 심충겸은 각 도의 군사를 불러 도성을 지키자고 했다. 박충간이 고을이 비게 된다며 반대해 그만두었다.']},
+ a28:{t:'처음 나온 파천 이야기',s:'선조실록 1592년 4월 28일',id:'kna_12504028_001',q:'忠州敗報至, 上召大臣, 臺諫入對, 始發去邠之議',b:'대신들은 울며 반대했다. 김귀영은 도성을 지키며 원군을 기다리자고 했고, 박동현은 성을 나서면 인심을 장담할 수 없다며 통곡했다. 임금은 낯빛이 변해 안으로 들어갔다.',x:['kna_12504028_002','이산해만은 옛날에도 피란한 예가 있다고 말했다가 파면 요구를 받았다. 이때 백성은 이미 흩어져 성을 지킬 형편이 아니었다고 한다.']},
+ heir:{t:'밤늦게 정해진 세자',s:'선조실록 1592년 4월 28일',id:'kna_12504028_004',b:'신잡이 민심을 붙들려면 세자를 세워야 한다고 청했다. 누구를 세울지 임금이 묻고 대신들은 임금이 정할 일이라 답하기를 서너 번. 밤이 깊어서야 광해군으로 정해졌다. 임금의 마음은 이미 서 있었다고 적혀 있다.'},
+ han:{t:'한강의 장수들',s:'선조실록 1592년 4월 29일',id:'kna_12504029_002',q:'起復金命元爲都元帥, 申恪爲副元帥, 屯漢江',b:'김명원을 도원수, 신각을 부원수로 삼아 한강에 두었다.',x:['knb_12504014_028','선조수정실록은 임금이 떠난 뒤 난민이 노비 문서가 있던 장례원과 형조를 불태웠고, 세 궁궐이 한꺼번에 탔다고 적는다.']},
+ riv:{t:'불빛 하나 없던 강',s:'선조실록 1592년 4월 30일',id:'kna_12504030_003',q:'上命沉舟斷渡',b:'임금은 신하들을 보고 엎드려 통곡했다. 적이 뗏목으로 쓸까 염려해 배를 가라앉히고 나루를 끊었으며 강가의 집도 헐게 했다. 강을 건너지 못한 사람이 절반을 넘었다.',x:['kna_12504030_001','그날 새벽 대궐을 나설 때 따르는 종친과 문무관은 백 명이 되지 않았다.']},
+ inn:{t:'한 걸음만 나가도',s:'선조수정실록 1592년 5월 1일',id:'knb_12505001_001',q:'大駕離東土一步, 則朝鮮非我有也',b:'이항복은 의주로 가고 다급하면 명나라에 호소하자고 했다. 윤두수는 함경도의 험한 땅을 권했다. 유성룡은 나라 밖으로 나가는 순간 조선을 잃는다며 막았다. 임금은 명나라로 들어가는 것이 본래 뜻이라고 했다. 이산해는 끝내 대답하지 않았다.'},
+ fic:{t:'여기서부터 실록에 없는 길',s:'지어낸 장면',b:'실록에서 임금은 4월 30일 새벽 도성을 떠났다. 도성에 남아 싸우는 이 장면은 당신의 조언이 만든 가상의 역사다.',id:'kna_12504030_001'}};
+const S={
+ s1:{art:'send',day:'1592년 4월 17일, 궐문 앞',who:'임금',txt:['신립이 삼도 순변사가 되어 떠난다. 임금이 몸소 배웅하며 보검을 내렸다. 저자의 상인들까지 문을 닫고 나와 구경한다.'],say:'신립이라면 막아내겠지. 그대는 어찌 보는가?',rec:'a17',next:'s2',pro:'충주 들판에서 군대가 무너집니다. 장군은 강물에 몸을 던질 것입니다.',
+  o:[{b:'새재를 먼저 막게 하십시오',s:'험한 고갯길에서 적의 발을 묶는다',d:62,best:'w',w:'적은 많고 우리는 적습니다. 좁은 고개라면 수가 많아도 한꺼번에 덤비지 못합니다.',p:'고개 아래 고을의 백성이 달아날 시간이라도 벌어야 합니다.',ok:'임금이 신립을 다시 불러 세웠다. “새재를 비우지 말라.” 신립은 못마땅한 얼굴로 명을 받았다. 고갯길에서 며칠을 벌었지만, 적은 끝내 다른 길을 찾아 넘어왔다.',e:[4,5,16],f:'saeje',no:'“싸움은 장수가 아는 일이다.” 임금은 고개를 돌렸다. 신립은 들판으로 갔다.',n:[-6,-5,-6]},
+     {b:'각 도의 군사를 불러 도성을 지키십시오',s:'성 밖에 나누어 진을 치게 한다',d:60,best:'p',w:'도성의 방비가 얇습니다. 신립이 지면 그 뒤에는 아무도 없습니다.',p:'성 밖에 군사가 보여야 도성 사람들이 짐을 싸지 않습니다.',ok:'영이 떨어지자 경기와 황해의 군사가 모여들었다. 성안은 조금 진정되었으나, 군사를 보낸 고을은 텅 비었다.',e:[3,4,12],f:'capital',no:'“고을마다 비워 두면 누가 막겠는가.” 의논은 거기서 멈추었다.',n:[-6,-3,-5]},
+     {b:'신립을 믿고 맡기십시오',s:'임금의 뜻을 따른다',auto:1,ok:'임금의 얼굴이 풀렸다. “그대도 나와 같은 생각이군.” 신립은 충주의 들판으로 갔다.',e:[7,-5,-6]}]},
+ s2:{art:'court',day:'4월 28일, 어전',who:'임금',txt:v=>[v.f.saeje?'새재가 뚫리고 충주가 무너졌다는 급보가 왔다. 며칠은 벌었으나 적은 여전히 올라온다.':'충주에서 패했다는 급보가 왔다. 신립은 돌아오지 못한다.','누군가 도성을 떠나자는 말을 꺼냈다. 대신들이 울기 시작한다.'],say:'모두 울기만 하는구나. 떠나야 하는가, 남아야 하는가?',rec:'a28',next:'s3',pro:'사흘 안에 전하께서는 빗속에 이 문을 나서십니다. 뒤에서 궁궐이 탑니다.',
+  o:[{b:'도성을 지키십시오',s:'종묘와 백성을 두고 갈 수 없다',d:v=>v.f.capital?62:76,best:'p',w:'성벽이 있고 강이 있습니다. 원군이 올 때까지 버티면 됩니다.',p:'전하께서 문을 나서시면 가마 메는 사람부터 달아날 것입니다.',ok:'오랜 침묵 끝에 임금이 말했다. “남겠다.” 울던 대신들이 고개를 들었다. 성문마다 사람이 돌을 나르기 시작했다.',e:[-2,16,6],f:'hold',no:'임금의 낯빛이 변했다. 대답 없이 안으로 들어가 버렸다. 떠날 채비가 시작되었다.',n:[-9,2,0]},
+     {b:'떠나시되 백성에게 먼저 알리십시오',s:'숨기지 않고 피할 길을 열어 준다',d:56,best:'p',w:'한꺼번에 몰리면 길이 막힙니다. 순서를 정해야 행렬도 빨라집니다.',p:'밤에 몰래 떠나신 임금을 누가 다시 임금이라 부르겠습니까.',ok:'도성 거리에 방이 붙었다. 욕하는 이도 있었지만, 노인과 아이가 먼저 북쪽 길에 올랐다.',e:[2,15,0],f:'announce',no:'“알리면 난리가 날 것이다.” 떠날 채비는 비밀에 부쳐졌으나, 도성은 이미 다 알고 있었다.',n:[-5,-9,0]},
+     {b:'서둘러 떠나셔야 합니다',s:'임금이 살아야 나라도 산다',auto:1,ok:'임금이 고개를 끄덕였다. 문밖에서 듣던 신하들이 당신을 노려본다.',e:[9,-14,0]}]},
+ s3:{art:'night',day:'4월 28일 밤, 선정전',who:'임금',txt:['밤이 깊었는데 세자 자리는 아직 비어 있다. 대신들은 서로 눈치만 본다.','“전하께서 정하실 일입니다.” 같은 말만 서너 번째다.'],say:'그대는 어찌 말이 없는가. 말해 보라.',rec:'heir',next:'s4',pro:'광해군이 세자가 됩니다. 오늘 밤을 넘기지 않습니다.',
+  o:[{b:'오늘 밤 광해군을 세자로 세우십시오',s:'나라의 다음을 보여 준다',d:42,best:'p',w:'행렬이 둘로 갈라져도 명을 내릴 사람이 있어야 합니다.',p:'백성은 내일의 임금이 있는지를 묻고 있습니다.',ok:'“총명하고 학문을 좋아하니 세자로 삼겠다.” 대신들이 일제히 일어나 절했다.',e:[5,8,0],f:'heir',no:'임금은 한참 말이 없었다. 결국 광해군으로 정했으나 당신을 보는 눈이 차가워졌다.',n:[-4,5,0]},
+     {b:'세자를 세우고 군사도 맡기십시오',s:'임금과 떨어져 흩어진 군사를 모으게 한다',d:64,best:'w',w:'한곳에 모여 있으면 한 번에 잡힙니다. 둘로 나누면 적도 둘로 나뉩니다.',p:'임금은 떠나도 세자가 남아 싸운다면 백성이 견딜 것입니다.',ok:'임금은 망설이다 광해군에게 군사를 모을 권한을 주었다. 젊은 세자가 이를 악물고 절했다.',e:[-2,10,12],f:'split',no:'“군사까지 주라는 말인가?” 세자는 정해졌지만, 군권 이야기는 다시 꺼낼 수 없게 되었다.',n:[-8,4,0]},
+     {b:'난리가 끝난 뒤에 정하십시오',s:'급할 때 큰일을 정하지 않는다',auto:1,ok:'임금이 고개를 저었다. “내 마음은 이미 정해졌다.” 광해군이 세자가 되었다. 당신은 때를 읽지 못한 사람이 되었다.',e:[-7,2,0],diff:1}]},
+ s4:{art:'han',day:'4월 29일, 한강',who:'임금',txt:v=>['김명원과 신각이 한강을 맡았다. 군사는 적고 비는 그치지 않는다.',v.f.hold?'도성은 남기로 했다. 준비할 시간은 하루뿐이다.':'행렬은 내일 새벽 떠난다. 할 수 있는 일은 하나뿐이다.'],say:'시간이 없다. 하나만 말하라.',rec:'han',next:v=>v.f.hold?'h5':'s5',pro:'궁궐 셋이 하룻밤에 잿더미가 됩니다. 불을 놓는 것은 적이 아닙니다.',
+  o:[{b:'강의 배를 모두 북쪽으로 거두십시오',s:'적이 건널 수단을 없앤다',d:56,best:'w',w:'배가 없으면 큰 군대도 강 앞에 멈춥니다. 군사 천 명보다 낫습니다.',p:'강이 막히면 북쪽 백성이 며칠은 더 살 수 있습니다.',ok:'밤새 배를 북쪽 기슭으로 옮겼다. 강은 넓고 조용해졌다.',e:[3,0,13],f:'boats',no:'“장수들이 알아서 할 것이다.” 남쪽 기슭에 배 몇 척이 그대로 남았다.',n:[-5,0,-6]},
+     {b:'창고를 열어 백성에게 나누십시오',s:'성난 사람들이 불을 지르기 전에',d:60,best:'p',w:'두고 가면 적의 군량이 됩니다. 나누어 주면 적이 굶습니다.',p:'굶는 백성 앞에서 창고를 잠그면, 그 문은 불로 열립니다.',ok:'창고 문이 열렸다. 쌀을 받은 노인이 궁궐을 향해 절했다. 그날 밤 도성에 불길은 오르지 않았다.',e:[0,17,0],f:'store',no:'“나라의 창고다.” 문은 잠긴 채였다. 이튿날 그 문은 부서지고 불길이 올랐다.',n:[-5,-12,0],fire:1},
+     {b:'유성룡을 곁에 두십시오',s:'도성에 남기지 말고 함께 간다',d:50,best:'w',w:'명나라와 말할 일이 곧 생깁니다. 그 일을 할 사람은 유성룡입니다.',p:'바른말 하는 신하 하나는 곁에 있어야 백성이 안심합니다.',ok:'“유성룡은 나와 함께 간다.” 명이 고쳐졌다. 유성룡이 당신을 오래 바라보았다.',e:[4,2,2],f:'ryu',no:'임금은 대답을 미루었다. 뒤늦게 이항복이 다시 청하고서야 유성룡이 행렬에 들었다.',n:[-4,0,0]}]},
+ s5:{art:'river',day:'4월 30일 밤, 임진강',who:'임금',txt:['온종일 비가 왔다. 등불 하나 없는 강을 임금의 배가 건넜다. 임금이 신하들을 보고 엎드려 운다.','강 저편에 아직 사람들이 남아 있다. 절반이 넘는다.'],say:'적이 저 배를 타고 쫓아오면 어찌하느냐?',rec:'riv',next:'s6',pro:'적은 오늘 밤 이 강에 오지 않습니다. 저 사람들을 건넬 시간이 있습니다.',
+  o:[{b:'배를 가라앉히고 나루를 끊으십시오',s:'쫓아올 길을 없앤다',auto:1,ok:'도끼 소리가 어둠 속에 울렸다. 강 저편에서 부르는 소리가 오래 들렸다.',e:[6,-13,8]},
+     {b:'남은 사람을 모두 건넨 뒤에 끊으십시오',s:'밤새 배를 돌린다',d:58,best:'p',w:'저 사람들이 호위하고 가마를 멜 사람입니다. 잃으면 행렬이 멈춥니다.',p:'전하의 신하와 백성입니다. 저들이 보는 앞에서 배를 부수시겠습니까.',ok:'새벽까지 배가 오갔다. 마지막 사람이 내린 뒤에야 도끼를 들었다. 임금이 젖은 사람들 사이를 말없이 걸었다.',e:[2,16,8],f:'cross',no:'“내 목숨이 걸린 일이다.” 배는 가라앉았다. 강 저편의 불빛 없는 어둠이 웅성거렸다.',n:[-6,-9,8]},
+     {b:'배만 거두고 강가의 집은 두십시오',s:'백성의 집까지 헐지는 않는다',d:52,best:'w',w:'집을 헐 일손이면 배 열 척을 옮깁니다. 급한 쪽은 배입니다.',p:'비 오는 밤에 백성의 지붕을 뜯으면 적보다 전하를 원망합니다.',ok:'집은 남았다. 백관들은 그 집들에 흩어져 젖은 몸을 뉘었다.',e:[2,8,6],f:'house',no:'“뗏목이 될 것이다.” 강가의 집들이 헐렸다.',n:[-5,-9,8]}]},
+ s6:{art:'inn',day:'5월 1일 아침, 동파관',who:'임금',txt:['임금이 손으로 가슴을 두드린다. 대신들은 엎드려 울 뿐이다.','이항복은 의주를, 윤두수는 북쪽을 말한다. 유성룡의 얼굴이 굳었다.'],say:'일이 여기까지 왔다. 내가 어디로 가야 하느냐? 숨기지 말고 말하라.',rec:'inn',next:'end',pro:'남쪽에서 의병이 일어납니다. 이 나라는 망하지 않습니다.',
+  o:[{b:'의주로 가시고, 급하면 명나라에 기대십시오',s:'이항복의 뜻을 따른다',auto:1,ok:'“그것이 본래 내 뜻이다.” 임금의 목소리에 처음으로 힘이 들어갔다. 유성룡은 눈을 감았다.',e:[8,-8,0],f:'uiju'},
+     {b:'나라 밖으로 한 걸음도 안 됩니다',s:'유성룡과 함께 막아선다',d:v=>66-(v.f.ryu?10:0)-(v.f.split?5:0),best:'p',w:'동쪽과 북쪽의 도가 아직 온전합니다. 싸울 땅이 남아 있습니다.',p:'임금이 강을 건너시면 남은 백성은 누구를 위해 싸웁니까.',ok:'긴 침묵이 흘렀다. “…건너지 않겠다.” 유성룡이 이마를 땅에 대었다.',e:[0,14,6],f:'land',no:'“명나라로 들어가는 것이 내 뜻이다.” 임금은 의주 쪽을 바라보았다.',n:[-8,0,0],nf:'uiju'},
+     {b:'함경도의 험한 땅으로 가십시오',s:'윤두수의 뜻을 따른다',d:62,best:'w',w:'북도의 군사와 말은 굳셉니다. 험한 고개가 성벽이 되어 줍니다.',p:'북쪽 백성에게 임금이 아직 싸운다는 것을 보이십시오.',ok:'행렬이 동쪽으로 방향을 틀었다. 멀리 험한 산줄기가 보였다.',e:[0,4,12],f:'north',no:'“너무 멀다.” 임금은 의주 쪽을 바라보았다.',n:[-6,0,0],nf:'uiju'}]},
+ h5:{art:'gate',day:'5월 초, 도성 성문',who:'임금',txt:['적이 강을 건너 성문 앞에 섰다. 임금은 성안에 있다. 실록에는 없는 아침이다.','성벽 위에서 백성이 돌을 쥐고 당신과 임금을 번갈아 본다.'],say:'남으라 한 것은 그대다. 이제 어찌해야 하느냐?',rec:'fic',next:'end',pro:'저도 이 앞은 모릅니다. 이제 이 역사는 전하께서 쓰시는 것입니다.',
+  o:[{b:'성문 위에 직접 서십시오',s:'임금이 보이는 곳에서 싸운다',d:58,best:'p',w:'군사들이 흩어지는 것은 겁이 아니라 명이 없어서입니다.',p:'저들이 돌을 쥔 것은 전하께서 남으셨기 때문입니다.',ok:'붉은 옷의 임금이 성문 위에 섰다. 성벽을 따라 함성이 번져 나갔다.',e:[4,16,10],f:'stand',no:'임금은 안으로 들어갔다. 성벽 위의 수군거림이 커졌다.',n:[-6,-14,-4]},
+     {b:'세자를 밤에 북쪽으로 보내십시오',s:'성이 무너져도 나라는 남게 한다',d:52,best:'w',w:'성 하나에 나라 전부를 걸 수는 없습니다.',p:'세자가 밖에서 군사를 모은다면 성안 백성이 버틸 까닭이 생깁니다.',ok:'세자가 스무 명과 함께 어둠 속으로 빠져나갔다. 임금은 오래 문을 바라보았다.',e:[2,4,8],f:'sent',no:'“아들까지 내보내면 백성이 무어라 하겠느냐.” 문은 열리지 않았다.',n:[-5,0,0]},
+     {b:'지금이라도 떠나셔야 합니다',s:'한 말을 거둔다',auto:1,ok:'임금이 당신을 오래 보았다. “그대의 말은 가볍구나.” 밤을 틈타 성문이 열렸고, 백성이 그것을 보았다.',e:[-16,-26,-8],f:'flee'}]}};
+const END={
+ jail:['요망한 말의 죄','당신은 앞일을 너무 자주 맞혔다. “적과 통하지 않고서야 어찌 아는가.” 옥문이 닫혔다. 결말을 아는 것과 믿게 하는 것은 다른 일이었다.','court'],
+ out:['내쳐진 참모','임금은 더 이상 당신을 부르지 않았다. 어전의 문이 닫혔고, 그 뒤의 일은 당신 없이 흘러갔다.','river'],
+ keep:['지켜낸 도성','성은 무너지지 않았다. 여름이 되자 남쪽에서 군사가 올라왔다. 훗날의 사관은 이렇게 적을 것이다. 임금이 남았으므로 백성도 남았다.','gate'],
+ seed:['성은 잃고 나라는 남다','성문은 끝내 부서졌다. 그러나 북쪽으로 간 세자의 깃발 아래 흩어진 군사가 모여들었다. 당신이 바꾼 것은 결말이 아니라 다음 장이었다.','fire'],
+ fall:['무너진 성문','지키자는 말은 옳았으나 지킬 힘이 없었다. 도성은 임금과 함께 갇혔다. 바른말도 때와 준비가 있어야 했다.','fire'],
+ flee:['두 번 바꾼 말','남겠다던 임금이 밤에 떠났다. 백성은 처음부터 떠난 것보다 더 크게 분노했다.','fire'],
+ land:['땅을 떠나지 않은 임금','임금은 국경을 넘지 않겠다고 약속했다. 그 말이 고을마다 퍼지자 숨었던 사람들이 낫과 활을 들고 나왔다. 실록보다 조금 빨리, 나라가 다시 일어섰다.','inn'],
+ thin:['힘겨운 약속','임금은 남겠다고 했으나 따르는 백성이 적었다. 약속은 지켰지만 돌아가는 길은 멀었다. 앞서 잃은 민심이 발목을 잡았다.','inn'],
+ north:['북쪽의 조정','험한 고개를 등지고 조정이 다시 섰다. 추위와 굶주림이 적보다 가까웠지만, 임금은 아직 제 땅에 있었다.','inn'],
+ uiju:['의주로 가는 길','행렬은 북쪽 끝을 향했다. 실록이 적은 길과 크게 다르지 않았다. 그래도 당신이 바꾼 몇몇 밤은, 적히지 않은 채 남았다.','river'],
+ same:['실록 그대로','당신은 임금이 듣고 싶은 말을 했고, 역사는 한 글자도 바뀌지 않았다. 결말을 아는 사람이 있었다는 사실조차 남지 않았다.','river']};
+/* ───────── 배경음악 (음원 파일 없이 직접 연주) ─────────
+ k: 음계(반음), t: 한 박 길이(초), p: 음이 나올 확률, dr: 북 치는 박, r: 빗소리 */
+const MOOD={dol:{k:[0,2,5,7,9],t:.6,p:.5,dr:[0,3]},title:{k:[0,3,5,7,10],t:.62,p:.5,r:.05},send:{k:[0,2,5,7,9],t:.42,p:.7,dr:[0,3,5]},court:{k:[0,3,5,7,10],t:.56,p:.5,dr:[0]},night:{k:[0,3,5,7,10],t:.78,p:.42},han:{k:[0,3,5,7,10],t:.5,p:.55,dr:[0,5],r:.05},fire:{k:[0,1,5,7,8],t:.36,p:.7,dr:[0,2,3,6]},river:{k:[0,1,5,7,8],t:.8,p:.42,r:.08},inn:{k:[0,2,5,7,9],t:.66,p:.5},gate:{k:[0,3,5,7,10],t:.36,p:.7,dr:[0,3,4,6]}};
+let ac,out,rainG,mood_='title',mute=false,beat=0,when=0,deg=4;const cache={};
+const string=f=>{ // 줄을 뜯는 소리
+ const R=ac.sampleRate,n=R*2.6|0,b=ac.createBuffer(1,n,R),a=b.getChannelData(0),L=Math.round(R/f);let z=0;
+ for(let i=0;i<L;i++){z=z*.55+(Math.random()*2-1)*.45;a[i]=z}
+ for(let i=L;i<n;i++)a[i]=.4985*(a[i-L]+a[i-L+(i>L?-1:0)]);
+ for(let i=0;i<n;i++)a[i]*=Math.min(1,(n-i)/4000);return b};
+const pluck=(semi,t,g)=>{const s=ac.createBufferSource(),v=ac.createGain(),l=ac.createOscillator(),d=ac.createGain();
+ s.buffer=cache[semi]||(cache[semi]=string(146.83*2**(semi/12)));v.gain.value=g;
+ l.frequency.value=5;d.gain.setValueAtTime(0,t);d.gain.linearRampToValueAtTime(.011,t+.7);l.connect(d).connect(s.playbackRate);
+ s.connect(v).connect(out);s.start(t);l.start(t);l.stop(t+2.6)};
+const drum=(t,g)=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(52,t+.16);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+.55);o.connect(v).connect(out);o.start(t);o.stop(t+.6)};
+const play=()=>{if(!ac||ac.state!='running')return;const m=MOOD[mood_];if(when<ac.currentTime)when=ac.currentTime+.1;
+ while(when<ac.currentTime+.6){const b=beat%8,end=beat%16>13;
+  if(b==0)pluck(m.k[beat%32<16?0:3]-12,when,.5);
+  if(!end&&Math.random()<(b%2?m.p*.7:m.p)){deg=Math.max(0,Math.min(9,deg+[-2,-1,-1,1,1,2][Math.random()*6|0]));if(beat%16==12)deg=5;
+   pluck(m.k[deg%5]+12*(deg/5|0),when+Math.random()*.02,.34+Math.random()*.16)}
+  if(m.dr?.includes(b))drum(when,b?.2:.38);
+  when+=m.t;beat++}};
+const music=()=>{ // 화면을 누른 뒤에만 시작할 수 있다
+ try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor();out=ac.createGain();out.connect(c).connect(ac.destination);
+   const R=ac.sampleRate,b=ac.createBuffer(1,R*3,R),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+   const n=ac.createBufferSource(),f=ac.createBiquadFilter();rainG=ac.createGain();rainG.gain.value=0;f.type='lowpass';f.frequency.value=1500;n.buffer=b;n.loop=true;n.connect(f).connect(rainG).connect(out);n.start();setInterval(play,150)}
+  out.gain.setTargetAtTime(mute?0:.75,ac.currentTime,.15);rainG.gain.setTargetAtTime(MOOD[mood_].r||0,ac.currentTime,.8);
+  if(document.hidden||mute)setTimeout(()=>(mute||document.hidden)&&ac.suspend(),500);else ac.resume().catch(()=>{})}catch(e){}};
+document.addEventListener('visibilitychange',()=>ac&&music());
+document.addEventListener('click',()=>{if(!mute&&(!ac||ac.state!='running'))music()});
+/* ───────── 진행 ───────── */
+const KEY='eojeon-v1';let v,seen={};
+const mem=(k,x)=>{try{if(x===undefined)return JSON.parse(localStorage.getItem(KEY+k));localStorage.setItem(KEY+k,JSON.stringify(x))}catch(e){return null}};
+const fresh=()=>({at:'title',st:[50,45,40],sus:0,f:{},log:[],o:0,step:'title',res:null});
+const clamp=n=>Math.max(0,Math.min(100,n)),val=x=>typeof x=='function'?x(v):x;
+const N=['신임','민심','방비'],C=['#7fd6b8','#f2a65a','#9fc3dd'];
+const bar=()=>{$('bar').hidden=v.at=='title'||v.at=='dol';$('bar').innerHTML=v.st.map((n,i)=>`<div>${N[i]} <b>${n}</b><i style="--v:${n}%;--c:${C[i]}"></i></div>`).join('')};
+const pic=(a,day='',big)=>{$('pic').className=big?'big':'';$('pic').innerHTML=`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[a]()}</svg><div id="date"></div>`;$('date').textContent=day;mood_=MOOD[a]?a:'title';if(ac)music();
+ const b=document.createElement('button');b.id='snd';const lab=()=>b.textContent=mute?'음악 켜기':'음악 끄기';lab();
+ b.onclick=e=>{e.stopPropagation();mute=!mute;mem('mute',mute);lab();music()};$('pic').append(b)};
+const put=h=>{$('body').innerHTML=h;$('body').scrollTop=0;bar();mem('save',v)};
+const mood=d=>{const g=d-v.st[0];return g<=0?'임금이 귀를 기울인다':g<=15?'잘 설득해야 한다':'듣기 싫어할 말이다'};
+const on=(q,fn)=>$('body').querySelectorAll(q).forEach((b,i)=>b.onclick=()=>fn(i));
+const recBox=r=>{const x=REC[r];return `<div class="rec"><p class="t">${x.t}</p>${x.q?`<q lang="zh-Hant">${x.q}</q>`:''}<p>${x.b}</p>${x.x?`<p style="margin-top:8px">${x.x[1]}</p>`:''}<small><a href="${SI+x.id}" target="_blank" rel="noopener">${r=='fic'?'선조실록 1592년 4월 30일':x.s} 원문</a>${x.x?` · <a href="${SI+x.x[0]}" target="_blank" rel="noopener">관련 기사</a>`:''}</small></div>`};
+const V={
+ title(){pic('title','',1);const s=mem('save'),n=Object.keys(seen).length,can=s&&s.at!='title'&&s.at!='dol'&&s.step!='end'&&!(s.dol&&s.dol.i>5),best=(mem('dolf')||[]).length;$('bar').hidden=true;
+  $('body').innerHTML=`<h1>어전의 참모</h1><p>결말을 아는 당신이 임금 곁에 선다. 말로만 역사를 바꿔 보자.</p>${can?`<button class="go" id="cont">이어서 하기: ${s.at=='dol'?'고인돌':'선조의 파천'}</button>`:''}<button class="opt" id="new"><b>임금이 도성을 떠나다</b><span>조선, 1592년 · 임금에게 조언한다 · 5~10분${n?` · 결말 ${n}/${Object.keys(END).length}`:''}</span></button><p class="note">시제품입니다. 인물의 대사와 바뀐 역사는 지어낸 것이고, 초록 상자만 실제 기록과 연구 내용을 요약했습니다.</p><button class="plain" id="back">게임 모음으로 돌아가기</button>`;
+  if(can)$('cont').onclick=()=>{v=s;draw()};$('new').onclick=()=>{v=fresh();v.at='s1';v.step='how';draw()};
+  $('back').onclick=()=>{location.href='index.html'}},
+ dol(){const g=v.dol,d=DOL[g.i],get=x=>typeof x=='function'?x(g):x;
+  if(!d){pic('dol','완성한 고인돌',1);const fn=(mem('dolf')||[]).length,tb=g.p[0]==0;
+   put(`<h2>${tb?'강화의 탁자식 고인돌':'고창의 바둑판식 고인돌'}</h2><p>${fn<18?`지금까지 사실 18개 가운데 ${fn}개를 찾았다. 다른 고장에서, 다른 선택을 하면 나머지가 드러난다.`:'고인돌에 숨은 사실 18개를 모두 찾았다.'}</p><div class="rec"><p class="t">꼭 기억할 것</p><p><b>시대</b> 청동기. 계급이 생기고 지배자가 나타났다.</p><p><b>탁자식</b> 무덤방이 땅 위. 주로 한강 이북.</p><p><b>바둑판식</b> 무덤방이 땅속. 주로 한강 이남.</p><p><b>함께 나온 물건</b> 간돌검, 비파형 동검, 민무늬 토기.</p><p><b>세계유산</b> 고창, 화순, 강화의 고인돌 유적.</p><small><a href="https://encykorea.aks.ac.kr/Article/E0003901" target="_blank" rel="noopener">한국민족문화대백과사전 고인돌</a> · <a href="https://contents.history.go.kr/eh_kk/teach/notebook/data/03_d02.htm" target="_blank" rel="noopener">국사편찬위원회 자료마당</a></small></div><button class="go" id="re">${tb?'고창':'강화'}에서 다시 세우기</button><button class="plain" id="home">사건 고르기</button>`);
+   $('re').onclick=()=>{v.dol={i:1,p:[tb?1:0]};draw()};$('home').onclick=()=>{v=fresh();draw()};return}
+  pic('dol',g.i?`청동기 시대, ${g.p[0]?'고창':'강화'}`:'청동기 시대');
+  if(g.res){put(`<h2>${g.bad?'다른 답을 찾아보자':'당신의 선택이 통했다'}</h2><div class="rec"><p class="t">${g.nw?'새로 찾은 사실':'이미 찾은 사실'}</p><p>${g.res}</p><small>찾은 사실 ${(mem('dolf')||[]).length}/18</small></div><button class="go">${g.bad?'다른 선택을 해 본다':'다음으로'}</button>${g.bad?'':'<button class="plain">다르게 했다면 어땠을까?</button>'}`);
+   on('.plain',()=>{g.p.pop();g.res=null;draw()});
+   on('.go',()=>{if(g.bad)g.p.pop();else g.i++;g.res=null;g.bad=0;draw()});return}
+  put(`<h2>${get(d.q)}</h2>`+d.o.map(o=>`<button class="opt"><b>${o[0]}</b></button>`).join(''));
+  on('.opt',i=>{const o=d.o[i],ok=get(o[1]);g.res=get(o[2]);g.p.push(i);g.bad=ok?0:1;if(!g.i){g.res=null;g.i=1}else{const f=mem('dolf')||[],k=g.i+'-'+i+(g.i==2?'-'+g.p[0]:'');g.nw=!f.includes(k);if(g.nw)mem('dolf',[...f,k])}draw()})},
+ how(){pic('title','',0);put(`<h2>말로만 역사를 바꾼다</h2><p>장면마다 조언 하나를 고르고, 어떻게 설득할지 정한다. 임금의 <b>신임</b>이 모자라면 옳은 말도 버려진다.</p><p><b>병세</b>로 말할지, <b>백성</b>으로 말할지는 조언에 따라 다르게 통한다.</p><p><b>앞일을 말하면</b> 임금이 크게 흔들린다. 하지만 세 번이면 의심이 당신을 삼킨다.</p><button class="go">첫 장면으로</button>`);on('.go',()=>{v.step='pick';draw()})},
+ pick(){const s=S[v.at];pic(s.art,s.day);put(val(s.txt).map(t=>`<p>${t}</p>`).join('')+`<div class="say"><b>${s.who}</b>${s.say}</div>`+s.o.map(o=>`<button class="opt"><b>${o.b}</b><span>${o.s} · ${o.auto?(o.diff?'임금의 뜻과 다를 수 있다':'임금이 바라는 말이다'):mood(val(o.d))}</span></button>`).join(''));
+  on('.opt',i=>{v.o=i;if(s.o[i].auto)settle('');else{v.step='how2';draw()}})},
+ how2(){const s=S[v.at],o=s.o[v.o];pic(s.art,s.day);put(`<h2>${o.b}</h2><div class="say"><b>${s.who}</b>까닭을 말하라.</div><button class="opt"><b>병세로 말한다</b><span>“${o.w}”</span></button><button class="opt"><b>백성으로 말한다</b><span>“${o.p}”</span></button><button class="opt"><b>앞일을 말한다 (의심 ${v.sus}/3)</b><span>“${s.pro}”</span></button><button class="plain">조언을 다시 고른다</button>`);
+  on('.opt',i=>settle('wpz'[i]));on('.plain',()=>{v.step='pick';draw()})},
+ res(){const s=S[v.at],r=v.res;pic(r.fire?'fire':s.art,s.day);put(`<h2>${r.auto?'임금이 결정했다':r.ok?'임금이 받아들였다':'임금이 듣지 않았다'}</h2><p>${r.t}</p><p class="chg">${r.e.map((n,i)=>n?`<span>${N[i]} ${n>0?'+':'−'}${Math.abs(n)}</span>`:'').join('')}${r.z?`<span>의심 ${v.sus}/3</span>`:''}</p>${r.z&&v.sus==2?'<p class="note">신하들이 당신을 보며 수군거린다. 한 번만 더 맞히면 위험하다.</p>':''}${recBox(s.rec)}<button class="go">다음으로</button>`);
+  on('.go',()=>{const n=val(s.next);if(v.sus>=3)fin('jail');else if(v.st[0]<=22)fin('out');else if(n=='end')fin(judge());else{v.at=n;v.step='pick';draw()}})},
+ end(){const e=END[v.end];pic(e[2],'결말',1);put(`<h2>${e[0]}</h2><p>${e[1]}</p><p class="note">${v.pay||''} · 본 결말 ${Object.keys(seen).length}/${Object.keys(END).length}</p><button class="go" id="re">다시 어전으로</button><h2 style="font-size:22px;margin-top:8px">당신이 올린 말</h2><ul class="log">${v.log.map(l=>`<li><b>${l[0]}</b>${l[1]}</li>`).join('')}</ul><button class="plain" id="home">첫 화면</button>`);
+  $('re').onclick=()=>{v=fresh();v.at='s1';v.step='pick';draw()};$('home').onclick=()=>{v=fresh();draw()}}};
+const settle=m=>{const o=S[v.at].o[v.o],ok=o.auto||v.st[0]+(m=='z'?22:m==o.best?15:0)>=val(o.d),e=ok?o.e:o.n;
+ if(m=='z')v.sus++;v.st=v.st.map((n,i)=>clamp(n+e[i]));const f=ok?o.f:o.nf;if(f)v.f[f]=1;if(!o.auto&&ok)v.f.won=(v.f.won||0)+1;
+ v.log.push([o.b,o.auto?(o.diff?'임금의 뜻과 어긋났다':'임금의 뜻과 같았다'):ok?'받아들여졌다':'버려졌다']);
+ v.res={ok,auto:o.auto,t:ok?o.ok:o.no,e,z:m=='z',fire:!ok&&o.fire};v.step='res';draw()};
+const judge=()=>{const f=v.f,[t,p,w]=v.st;
+ if(f.flee)return 'flee';if(f.hold)return p>=72&&w>=62?'keep':f.sent||f.split?'seed':'fall';
+ if(f.land)return p>=60?'land':'thin';if(f.north)return 'north';return f.won?'uiju':'same'};
+const fin=k=>{v.end=k;v.step='end';v.pay=seen[k]?'엽전 +10':'엽전 +40 보석 +1';try{const w=JSON.parse(localStorage.getItem('dolmen-coin'))||{c:0,g:0};w.c+=seen[k]?10:40;w.g+=seen[k]?0:1;localStorage.setItem('dolmen-coin',JSON.stringify(w))}catch(e){}seen[k]=1;mem('seen',seen);draw()};
+const draw=()=>V[v.step]();
+seen=mem('seen')||{};mute=!!mem('mute');
+const boot=d=>{v=d&&d.step?d:fresh();draw()};
+window.claude?.hot?.snapshot?.(()=>v);
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
+if(!v){v=fresh();draw()}
+window.__g={get au(){return{ac,out,mood_,beat}},S,END,get v(){return v},set v(x){v=x},settle,judge,fresh,val};
+}
+</script>
+</body>
+</html>

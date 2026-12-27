@@ -31,7 +31,7 @@ const quiz=(name,list,kinds,rec)=>{let n=0,ok=0;const L=list.map(v=>({v})),bad=[
    if(o.ok){jingle();if(!it.re)ok++}else{blip(160,.15);if(!it.re){bad.push(it.v);L.push({v:it.v,re:1})}}
    if(!it.re&&(rec||seen(it.v)))mark(it.v,o.ok);n++;
    $('res').innerHTML=`<p><b>${o.ok?'맞았다!':'아깝다. 고른 것이 무엇이었는지 보고 가자.'}</b>${q.end?'<br>'+q.end:''}</p><button class="next" id="nx">${n<L.length?'다음 문제':'결과 보기'}</button>`;$('nx').onclick=next;$('nx').scrollIntoView({block:'end'})})};
- const end=()=>{const t=L.slice(0,n).filter(i=>!i.re).length;book(`<h1>${name} 끝</h1><p>${t}문제 가운데 ${ok}문제를 한 번에 맞혔다.</p>${bad.length?`<h2>${rec?'내일 다시 나올 사실':'틀린 사실'}</h2><ul>${bad.map(v=>`<li>${more(v)}<br>${v.f}</li>`).join('')}</ul>`:'<p>틀린 문제가 없다.</p>'}<button class="next" id="hb">처음 화면으로</button>`);$('hb').onclick=hub};
+ const end=()=>{const t=L.slice(0,n).filter(i=>!i.re).length;book(`<h1>${name} 끝</h1><p>${t}문제 가운데 ${ok}문제를 한 번에 맞혔다.</p>${earn(ok*3,t>=10&&ok==t?1:0)}${bad.length?`<h2>${rec?'내일 다시 나올 사실':'틀린 사실'}</h2><ul>${bad.map(v=>`<li>${more(v)}<br>${v.f}</li>`).join('')}</ul>`:'<p>틀린 문제가 없다.</p>'}<button class="next" id="hb">처음 화면으로</button>`);$('hb').onclick=hub};
  next()};
 /* ── 전체 연표 ── */
 const line=()=>{const cur=ERAS.findIndex((_,e)=>EV.some(v=>v.e==e&&!seen(v)));const b=book(`<h1>전체 연표</h1><p>${EV.length}개 사건 가운데 ${EV.filter(seen).length}개를 배웠다. 누르면 설명이 열린다.</p><button class="next" id="hb">처음 화면으로</button>${ERAS.map(([n],e)=>{const l=EV.filter(v=>v.e==e);return `<details class="era"${e==Math.max(0,cur)?' open':''}><summary>${n}<span>${l.filter(seen).length}/${l.length}</span></summary>${l.map(v=>`<details class="ev${seen(v)?' got':''}"><summary><i>${v.lb}</i>${v.t}</summary><p>${v.f}${v.k?`<br>${v.k} 때의 일이다.`:''}</p>${v.c===null?'':`<button class="next" data-w="${v.c}">이 장면 걸어 보기</button>`}</details>`).join('')}${ROADS.map((r,i)=>r.e==e?`<button class="next" data-r="${i}">길 걷기: ${r.n} (${r.l.filter(seen).length}/${r.l.length})</button>`:'').join('')}<button class="next" data-e="${e}">이 시대만 10문제 풀기</button></details>`}).join('')}`);
@@ -41,5 +41,5 @@ const exam=()=>{const l=ERAS.flatMap((_,e)=>pick(EV.filter(v=>v.e==e&&(!v.ap||v.
 const studyTop=s=>{const d=Math.round((EXAM-new Date(new Date().setHours(0,0,0,0)))/864e5),r=due().length,n=nextRoad(),all=EV.filter(seen).length;
  return `<div class="study"><p>${d>0?`제82회 심화까지 <b>${d}일</b>`:d==0?'<b>오늘이 시험날이다. 잘하고 오자!</b>':'한국사 공부'}<br>되찾은 시간 ${all}/${EV.length}</p>
  ${s?`<button class="next" id="cont">걷던 곳에서 이어서 하기</button>`:''}${r?`<button class="next" id="td">오늘의 복습 길 (${r}개)</button>`:''}${n?`<button class="next" id="nr">${all?'다음':'첫'} 길 걷기: ${n.n}</button>`:'<p>모든 길을 걸었다. 복습 길과 유형 문제로 다지자.</p>'}
- <div class="two"><button id="ln">연표와 모든 길</button><button id="ex">심화 유형 20문제</button></div></div>`};
-const studyOn=()=>{if($('td'))$('td').onclick=review;if($('nr'))$('nr').onclick=()=>walk(nextRoad());$('ln').onclick=line;$('ex').onclick=exam};
+ <button id="ln" class="pl">연표와 모든 길 보기</button></div>`};
+const studyOn=()=>{if($('td'))$('td').onclick=review;if($('nr'))$('nr').onclick=()=>walk(nextRoad());$('ln').onclick=line;};

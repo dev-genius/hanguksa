@@ -22,7 +22,7 @@ const pup=(a,b,d,w)=>{const m=d!=3,X=(p,q)=>a+(m?p:16-p-q),t=calm?0:fr,l=w&&(t>>
  F('#2f7f74',.5,4+wg*.5,3,5);F('#7fd6c4',1,3+wg*.5,2,4.5);F('#c9f0e6',1.5,3+wg*.5,.5,3);
  F('#b9a888',2.5,6,11,7);F('#f3e8d0',3,6,10,6);F('#fffaf0',3.5,6,8,1);F('#d8c8a8',3,11,10,1);[[4,8],[6.5,9],[8.5,7.5]].forEach(([p,o])=>{F('#7fc4b6',p,o,1.5,.5);F('#7fc4b6',p+.5,o+.5,.5,.5)});
  F('#b9a888',7.5,-1,8.5,9);F('#f3e8d0',8,-.5,7.5,8);F('#fffaf0',9,0,4,1);F('#3f9486',6.5,-1,2.5,8);F('#7fd6c4',7,-1.5,2,7);F('#3f9486',8,-2.5,6,2);F('#7fd6c4',8.5,-3,5,1.5);F('#c9f0e6',9,-3,2,.5);
- F('#e0a53f',10,-6,1.5,3.5);F('#fbe08a',10,-6,.5,3);if(d!=0){const e=(t%170)<6;F('#241a1c',10.5,2.5,1.5,e?.5:2);F('#241a1c',14,2.5,1,e?.5:2);if(!e)F('#fff',10.5,2.5,.5,.5);F('#f09a86',9.5,5,1.5,1);F('#3a2a28',12.5,4,1.5,1);F('#a8553f',12.5,5.5,1.5,.5)}F('#c8322c',8,7.5,6,1);F('#ffd34d',11,8,1.5,1.5)};
+ F('#e0a53f',10,-6,1.5,3.5);F('#fbe08a',10,-6,.5,3);if(d!=0){const e=(t%170)<6;F('#241a1c',10.5,2.5,1.5,e?.5:2);F('#241a1c',14,2.5,1,e?.5:2);if(!e)F('#fff',10.5,2.5,.5,.5);F('#f09a86',9.5,5,1.5,1);F('#3a2a28',12.5,4,1.5,1);F('#a8553f',12.5,5.5,1.5,.5)}F(SC(),8,7.5,6,1);F('#ffd34d',11,8,1.5,1.5)};
 CH.push({id:RI,road:1,era:'시간의 길',name:'시간의 길',W:19,get H(){return g.s?g.s.length*RH+6:10},solid:'twrx',facts:{},hints:{},start:{s:[],e:0},src:[],env(){return ['day','dusk','rain','day','night','snow'][((g.s[0]?.v[0]||0)*7+g.e)%6]},
 get edge(){return'#3f7a3a'},base:()=>LOOK[g.e].b,
 map(R,M){const H=this.H,L=g.e;R(0,0,19,1,'t');R(0,0,1,H,'t');R(18,0,1,H,'t');R(0,H-1,19,1,'t');R(9,1,1,H-2,'p');
@@ -64,7 +64,7 @@ const read=()=>{const z=cur();g.rd=1;if(z.t=='g'){say('해치',EV[z.v[0]].f,`어
 const gate=o=>{const z=cur();if(!z||o.i!=g.st||z.t!='g')return;const n=z.o[o.j],v=EV[z.v[0]],back=()=>{if(g.py==RY_(o.i)){g.py++;g.d=2}};if(!g.rd){back();return read()}
  if(n==v.i){say('해치','문이 활짝 열렸어!');got(v,!g.bad);pass()}else{g.bad=1;blip(160,.15);back();wrong(EV[n])}};
 const roadEnd=()=>{const i=ROADS.findIndex(r=>r.n==g.n),n=i>=0&&!g.rv?ROADS[i+1]:null,r=g.res.map(([k,o])=>({v:EV[k],o})).sort((a,b)=>a.v.i-b.v.i),bad=r.filter(z=>!z.o).length;mem('save',null);
- book(`<h1>길이 열렸다!</h1><p>${g.n}의 시간 ${r.length}개를 되찾았다.${bad?` ${bad}개는 내일 복습 길에서 다시 만난다.`:' 한 번도 틀리지 않았다!'}</p><ul>${r.map(({v,o})=>`<li${o?'':' style="background:#7a3a26"'}>${more(v)}</li>`).join('')}</ul>${n?'<button class="next" id="nx">다음 길로: '+n.n+'</button>':''}<button class="next" id="hb">처음 화면으로</button>`);jingle();if(n)$('nx').onclick=()=>walk(n);$('hb').onclick=hub};
+ book(`<h1>길이 열렸다!</h1><p>${g.n}의 시간 ${r.length}개를 되찾았다.${bad?` ${bad}개는 내일 복습 길에서 다시 만난다.`:' 한 번도 틀리지 않았다!'}</p>${earn((r.length-bad)*5+10,bad?0:1)}<ul>${r.map(({v,o})=>`<li${o?'':' style="background:#7a3a26"'}>${more(v)}</li>`).join('')}</ul>${n?'<button class="next" id="nx">다음 길로: '+n.n+'</button>':''}<button class="next" id="hb">처음 화면으로</button>`);jingle();if(n)$('nx').onclick=()=>walk(n);$('hb').onclick=hub};
 const walk=r=>road(r.l.map(v=>v.i),r.e,r.n);
 const nextRoad=()=>ROADS.find(r=>r.l.some(v=>!seen(v)));
 const review=()=>{const l=due().slice(0,10).sort((a,b)=>a.i-b.i);road(l.map(v=>v.i),l[l.length/2|0].e,'복습 길',1)};
