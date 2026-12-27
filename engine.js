@@ -8,7 +8,7 @@ const fresh=(c,o)=>({c,st:0,fol:[],...CH[c].start,...o});
 const build=()=>{const c=C();M=[];for(let j=0;j<c.H;j++)M.push(Array(c.W).fill('.'));c.map((a,b,w,h,k)=>{for(let j=b;j<b+h;j++)for(let i=a;i<a+w;i++)if(M[j]&&i<c.W)M[j][i]=k},M)};
 const inside=(o,a,b)=>a>=o.x&&a<o.x+(o.w||1)&&b>=o.y&&b<o.y+(o.h||1);
 const solid=(a,b)=>a<0||b<0||a>=C().W||b>=C().H||C().solid.includes(M[b][a])||C().obs().some(o=>!o.walk&&inside(o,a,b));
-const save=()=>{mem('save',g);$('goal').textContent=C().goal();$('note').textContent=`수첩 ${facts.length}/${total()}`};
+const save=()=>{mem('save',g);$('goal').textContent=C().goal();$('note').textContent=C().spy?'쪽지':`수첩 ${facts.length}/${total()}`};
 /* ── 대화 ── */
 const say=(who,...ls)=>ls.forEach(t=>q.push({who,t}));
 /* 사실 속의 연도와 사건 이름을 노랗게 짚어 준다 */
@@ -22,7 +22,7 @@ const run=()=>{const n=q.shift();if(!n){talk=null;$('low').className='';$('box')
  if(n.fn){n.fn();if(!anim)run();return}
  talk=n;keys=[];const b=$('box');b.hidden=false;$('pad').hidden=true;b.className=n.f?'fact':'';zoom();$('low').className=n.o?'ask':'';b.innerHTML='';
  const w=document.createElement('p');w.className='who';w.textContent=n.who;const p=document.createElement('p');if(n.f)p.innerHTML=em(n.t);else p.textContent=n.t;b.append(w,p);
- const all=n.o?.map((o,i)=>[...o.slice(0,1),o[1],i]);if(all&&all.every(o=>o[1]))for(let i=all.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]]}
+ const all=n.o?.map((o,i)=>[...o.slice(0,1),o[1],i]);if(all&&!n.fix&&all.every(o=>o[1]))for(let i=all.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]]}
  if(all)all.forEach(([l,f,i])=>{const e=document.createElement('button');e.className='o';e.dataset.i=i;e.textContent=l;e.onclick=()=>{blip(420);
    const rest=q;q=[];f&&f();q=q.concat(rest);run()};b.append(e)});
  else{const e=document.createElement('button');e.className='next';e.textContent='다음';e.onclick=()=>{blip(330);run()};b.append(e)}
@@ -145,7 +145,7 @@ const shut=()=>$('book').hidden=true;
 const go=c=>{g=typeof c=='number'?fresh(c):c;trail=[];path=[];goalObj=null;mv=null;anim=null;talk=null;q=[];$('low').className='';$('box').hidden=true;$('pad').hidden=false;build();shut();save();if(g.st==0&&C().intro&&!g.r){say(...C().intro);run()}};
 const story=i=>{if(GD.play('s'+i,CH[i].name,hub))go(i)};
 const WALK=()=>CH.filter(c=>!c.road).sort((a,b)=>(a.when??[-1000,612,993,1443][a.id])-(b.when??[-1000,612,993,1443][b.id])).map(c=>CH.indexOf(c));
-window.gdName=()=>!$('book').hidden?($('book').querySelector('.bar')?.firstChild?.textContent.replace(/ ?\d+\/\d+/,'').trim()||'메뉴와 결과'):C().road?'시간의 길':'이야기: '+C().name;
+window.gdName=()=>!$('book').hidden?($('book').querySelector('.bar')?.firstChild?.textContent.replace(/ ?\d+\/\d+/,'').trim()||'메뉴와 결과'):C().spy?C().name:C().road?'시간의 길':'이야기: '+C().name;
 addEventListener('gdlock',()=>{keys=[];path=[];if(td)td.stop=1,$('tp')&&($('tp').textContent='이어서 하기');ac?.suspend()});
 const hub=()=>{const s=mem('save'),W=WALK(),w=wal(),b=book(`<h1>한국사 게임 모음</h1><div class="wal"><span>엽전 <b>${w.c}</b></span><span>보석 <b>${w.g}</b></span><button id="shop">꾸미기</button></div>${studyTop(s)}<p class="tl">오늘 ${GD.hm(GD.used())} 했다${GD.limited()?' · 남은 시간 '+GD.hm(GD.left()):''}<button id="par">보호자</button></p>${GD.net.tok?'<p>기록은 아빠와 함께 봐요.</p>':''}<p class="tl">글자 크기<button id="zb">${['보통','크게','아주 크게'][zoom()]}</button></p><h2>게임 고르기</h2><div class="games">${GAMES.map(([k,n,t])=>`<button data-g="${k}"><canvas width="144" height="96"></canvas><b>${n}</b><span>${t}</span></button>`).join('')}</div><h2>이야기 장면</h2><div class="eras">${W.map(i=>{const c=CH[i],n=Object.keys(c.facts).length;return `<button data-c="${i}"><canvas width="144" height="144"></canvas><span><b>${c.name}</b>${c.era}<br>찾은 사실 ${n-left(i)}/${n}${done.includes(i)?' · 마침':''}</span></button>`}).join('')}</div><p>인물의 대사는 지어낸 것이고, 초록 상자의 사실만 기록과 연구를 요약했다. 연표의 근거: <a href="https://kstory.kr/ko/timeline" target="_blank" rel="noopener">케이스토리 한국사 연표</a>, 금성출판사 고등 한국사 연표. 문제는 새로 만든 것이며 기출문제가 아니다. 국사편찬위원회와는 관계없는 게임이다.</p>`);
  const keep=x;b.querySelectorAll('[data-c]').forEach(e=>{const i=+e.dataset.c;x=e.querySelector('canvas').getContext('2d');x.setTransform(2,0,0,2,0,0);P(CH[i].sky||'#79b558',0,0,72,72);CH[i].icon();e.onclick=()=>story(i)});x=keep;

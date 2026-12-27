@@ -12,7 +12,7 @@ const mrg=(b,l,r,p='')=>{if(eq(l,b))return r;if(eq(r,b))return l;
  if(/^\/prog\/(dolmen-save|eojeon-v1save)$/.test(p))return l??r;
  if(obj(l??r)&&(l==null||obj(l))&&(r==null||obj(r))){const o={};for(const k of new Set([...Object.keys(l||{}),...Object.keys(r||{})])){const v=mrg(obj(b)?b[k]:undefined,l?.[k],r?.[k],p+'/'+k);if(v!=null)o[k]=v}return o}
  if(typeof (l??r)=='number'){if(/^\/(log|prog\/dolmen-coin)\//.test(p))return Math.max(0,Math.round(((r||0)+(l||0)-(b||0))*10)/10);if(p.startsWith('/set'))return r??l;return Math.max(l??r,r??l)}
- if(Array.isArray(l)&&Array.isArray(r)){if(p.startsWith('/prog/dolmen-srs/'))return l[1]>=r[1]?l:r;if([...l,...r].every(v=>typeof v!='object'))return[...new Set([...r,...l])]}
+ if(Array.isArray(l)&&Array.isArray(r)){if(/^\/prog\/dolmen-(srs|spy)\//.test(p))return l[1]>=r[1]?l:r;if([...l,...r].every(v=>typeof v!='object'))return[...new Set([...r,...l])]}
  return l??r};
 class Bad extends Error{}
 const call=async(tok,url,o={})=>{const r=await fetch(url,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tok,'X-GitHub-Api-Version':'2022-11-28'}});
