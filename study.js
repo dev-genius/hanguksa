@@ -40,6 +40,6 @@ const exam=()=>{if(!GD.play('exam','유형 문제',hub))return;const l=ERAS.flat
 /* ── 처음 화면 위쪽 ── */
 const studyTop=s=>{const d=Math.round((EXAM-new Date(new Date().setHours(0,0,0,0)))/864e5),r=due().length,n=nextRoad(),all=EV.filter(seen).length;
  return `<div class="study"><p>${d>0?`제82회 심화까지 <b>${d}일</b>`:d==0?'<b>오늘이 시험날이다. 잘하고 오자!</b>':'한국사 공부'}<br>되찾은 시간 ${all}/${EV.length}</p>
- ${s?`<button class="next" id="cont">걷던 곳에서 이어서 하기</button>`:''}${r?`<button class="next" id="td">오늘의 복습 길 (${r}개)</button>`:''}${sDue().length?`<button class="next" id="sr">밀정 찾으며 복습하기 (${sDue().length}개)</button>`:''}${n?`<button class="next" id="nr">${all?'다음':'첫'} 길 걷기: ${n.n}</button>`:'<p>모든 길을 걸었다. 복습 길과 유형 문제로 다지자.</p>'}
+ ${s?`<button class="next" id="cont">걷던 곳에서 이어서 하기</button>`:''}${r?`<button class="next" id="td">오늘의 복습 길 (${r}개)</button>`:''}${sDue().length?`<button class="next" id="sr">밀정 찾으며 복습하기 (${sDue().length}개)</button>`:''}${vDue().length?`<button class="next" id="vr">금고 열며 복습하기 (${vDue().length}개)</button>`:''}${n?`<button class="next" id="nr">${all?'다음':'첫'} 길 걷기: ${n.n}</button>`:'<p>모든 길을 걸었다. 복습 길과 유형 문제로 다지자.</p>'}
  <button id="ln" class="pl">연표와 모든 길 보기</button></div>`};
-const studyOn=()=>{if($('td'))$('td').onclick=review;if($('sr'))$('sr').onclick=spMenu;if($('nr'))$('nr').onclick=()=>walk(nextRoad());$('ln').onclick=line;};
+const studyOn=()=>{if($('td'))$('td').onclick=review;if($('sr'))$('sr').onclick=spMenu;if($('vr'))$('vr').onclick=vtMenu;if($('nr'))$('nr').onclick=()=>walk(nextRoad());$('ln').onclick=line;};

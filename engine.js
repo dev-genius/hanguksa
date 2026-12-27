@@ -8,7 +8,7 @@ const fresh=(c,o)=>({c,st:0,fol:[],...CH[c].start,...o});
 const build=()=>{const c=C();M=[];for(let j=0;j<c.H;j++)M.push(Array(c.W).fill('.'));c.map((a,b,w,h,k)=>{for(let j=b;j<b+h;j++)for(let i=a;i<a+w;i++)if(M[j]&&i<c.W)M[j][i]=k},M)};
 const inside=(o,a,b)=>a>=o.x&&a<o.x+(o.w||1)&&b>=o.y&&b<o.y+(o.h||1);
 const solid=(a,b)=>a<0||b<0||a>=C().W||b>=C().H||C().solid.includes(M[b][a])||C().obs().some(o=>!o.walk&&inside(o,a,b));
-const save=()=>{mem('save',g);$('goal').textContent=C().goal();$('note').textContent=C().spy?'쪽지':`수첩 ${facts.length}/${total()}`};
+const save=()=>{mem('save',g);$('goal').textContent=C().goal();$('note').textContent=C().spy||C().vault?'쪽지':`수첩 ${facts.length}/${total()}`};
 /* ── 대화 ── */
 const say=(who,...ls)=>ls.forEach(t=>q.push({who,t}));
 /* 사실 속의 연도와 사건 이름을 노랗게 짚어 준다 */
@@ -70,7 +70,7 @@ const soft=(i,j,a,b)=>{const t=M[j][i];if(!'pmks'.includes(t))return;const gr=(p
  if(gr(-1,0)&&gr(0,-1))P(c,a,b,4,3);if(gr(1,0)&&gr(0,-1))P(c,a+12,b,4,3);if(gr(-1,0)&&gr(0,1))P(c,a,b+13,4,3);if(gr(1,0)&&gr(0,1))P(c,a+12,b+13,4,3)};
 let glow=null,gk='';const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const LF=[['#f6c1cf','#ffe3ea'],['#e8b04a','#d9803a'],['#d8ecc0','#a9d873']];
-const mood=(ox,oy,f)=>{const w=cw,h=ch,t=calm?0:f;
+const mood=(ox,oy,f)=>{if(C().room)return;const w=cw,h=ch,t=calm?0:f;
  x.fillStyle='rgba(24,42,66,.10)';for(let i=0;i<3;i++){const a=((i*190+t*.16-ox*1)%(w+260)+w+260)%(w+260)-130,b=((i*131-oy)%(h+180)+h+180)%(h+180)-90;for(let k=0;k<9;k++)x.fillRect(a-46+Math.abs(k-4)*8|0,b+k*7|0,96-Math.abs(k-4)*15,7)}
  if(!calm){const L=LF[(C().road?g.e:g.c)%3];for(let i=0;i<9;i++){const a=((i*71+t*(.22+i%3*.09)-ox*.9)%(w+20)+w+20)%(w+20)-10,b=((i*47+t*(.13+i%2*.08)-oy*.9)%(h+20)+h+20)%(h+20)-10;P(L[i%2],(a+Math.sin(t/22+i)*4)|0,b|0,(t/9+i|0)%2?3:2,2)}}
  if(gk!=w+'/'+h){gk=w+'/'+h;glow=document.createElement('canvas');glow.width=w;glow.height=h;const c=glow.getContext('2d');let q=c.createLinearGradient(0,0,w*.7,h);q.addColorStop(0,'rgba(255,226,150,.20)');q.addColorStop(.5,'rgba(255,226,150,0)');q.addColorStop(1,'rgba(38,40,96,.20)');c.fillStyle=q;c.fillRect(0,0,w,h);q=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.42,w/2,h/2,Math.max(w,h)*.72);q.addColorStop(0,'rgba(12,20,40,0)');q.addColorStop(1,'rgba(12,20,40,.30)');c.fillStyle=q;c.fillRect(0,0,w,h)}
@@ -145,7 +145,7 @@ const shut=()=>$('book').hidden=true;
 const go=c=>{g=typeof c=='number'?fresh(c):c;trail=[];path=[];goalObj=null;mv=null;anim=null;talk=null;q=[];$('low').className='';$('box').hidden=true;$('pad').hidden=false;build();shut();save();if(g.st==0&&C().intro&&!g.r){say(...C().intro);run()}};
 const story=i=>{if(GD.play('s'+i,CH[i].name,hub))go(i)};
 const WALK=()=>CH.filter(c=>!c.road).sort((a,b)=>(a.when??[-1000,612,993,1443][a.id])-(b.when??[-1000,612,993,1443][b.id])).map(c=>CH.indexOf(c));
-window.gdName=()=>!$('book').hidden?($('book').querySelector('.bar')?.firstChild?.textContent.replace(/ ?\d+\/\d+/,'').trim()||'메뉴와 결과'):C().spy?C().name:C().road?'시간의 길':'이야기: '+C().name;
+window.gdName=()=>!$('book').hidden?($('book').querySelector('.bar')?.firstChild?.textContent.replace(/ ?\d+\/\d+/,'').trim()||'메뉴와 결과'):C().spy||C().vault?C().name:C().road?'시간의 길':'이야기: '+C().name;
 addEventListener('gdlock',()=>{keys=[];path=[];if(td)td.stop=1,$('tp')&&($('tp').textContent='이어서 하기');ac?.suspend()});
 const hub=()=>{const s=mem('save'),W=WALK(),w=wal(),b=book(`<h1>한국사 게임 모음</h1><div class="wal"><span>엽전 <b>${w.c}</b></span><span>보석 <b>${w.g}</b></span><button id="shop">꾸미기</button></div>${studyTop(s)}<p class="tl">오늘 ${GD.hm(GD.used())} 했다${GD.limited()?' · 남은 시간 '+GD.hm(GD.left()):''}<button id="par">보호자</button></p>${GD.net.tok?'<p>기록은 아빠와 함께 봐요.</p>':''}<p class="tl">글자 크기<button id="zb">${['보통','크게','아주 크게'][zoom()]}</button></p><h2>게임 고르기</h2><div class="games">${GAMES.map(([k,n,t])=>`<button data-g="${k}"><canvas width="144" height="96"></canvas><b>${n}</b><span>${t}</span></button>`).join('')}</div><h2>이야기 장면</h2><div class="eras">${W.map(i=>{const c=CH[i],n=Object.keys(c.facts).length;return `<button data-c="${i}"><canvas width="144" height="144"></canvas><span><b>${c.name}</b>${c.era}<br>찾은 사실 ${n-left(i)}/${n}${done.includes(i)?' · 마침':''}</span></button>`}).join('')}</div><p>인물의 대사는 지어낸 것이고, 초록 상자의 사실만 기록과 연구를 요약했다. 연표의 근거: <a href="https://kstory.kr/ko/timeline" target="_blank" rel="noopener">케이스토리 한국사 연표</a>, 금성출판사 고등 한국사 연표. 문제는 새로 만든 것이며 기출문제가 아니다. 국사편찬위원회와는 관계없는 게임이다.</p>`);
  const keep=x;b.querySelectorAll('[data-c]').forEach(e=>{const i=+e.dataset.c;x=e.querySelector('canvas').getContext('2d');x.setTransform(2,0,0,2,0,0);P(CH[i].sky||'#79b558',0,0,72,72);CH[i].icon();e.onclick=()=>story(i)});x=keep;
