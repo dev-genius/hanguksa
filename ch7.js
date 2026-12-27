@@ -4,7 +4,7 @@ const KO=[[4,11,'a','떡 장수'],[17,15,'b','이웃 학생'],[3,21,'c','인력�
 const RT=[[9,2,19,0],[13,2,19,.5],[18,2,19,.2],[24,3,18,.7]];let tm=0,safe=0;
 const pat=()=>RT.map(([y,a,b,o])=>{const n=b-a,t=(tm/34+o*n*2)%(n*2),f=t<n;return{x:f?a+t:b-(t-n),y,d:f?1:3}});
 const flag=(a,b)=>{P('#7a4a2b',a,b-4,1,14);P('#fff',a+1,b-4,11,8);P('#c8322c',a+5,b-2,4,2);P('#2f5fb0',a+5,b,4,2);P('#2a1c14',a+2,b-3,2,1);P('#2a1c14',a+10,b-3,1,1);P('#2a1c14',a+2,b+2,2,1);P('#2a1c14',a+10,b+2,1,1)};
-CH.push({id:6,when:1919,era:'일제 강점기, 1919년',name:'선언서를 전해라',W:22,H:34,solid:'twrx',sky:'#b9ab90',start:{px:10,py:31,d:0,gv:[]},
+CH.push({id:6,when:1919,era:'일제 강점기, 1919년',name:'선언서를 전해라',W:22,H:34,solid:'twrx',sky:'#b9ab90',env:()=>g.st<2?'night':'day',start:{px:10,py:31,d:0,gv:[]},
 facts:{m_print:'독립 선언서는 1919년 2월 27일 밤 보성사에서 인쇄되었다.',m_33:'천도교, 기독교, 불교계 인사로 이루어진 민족 대표 33인이 뜻을 모았다.',m_why:'사람이 몰려 폭력 사태가 날까 걱정해 발표 장소를 탑골 공원에서 태화관으로 바꾸었다.',m_tae:'민족 대표 가운데 29명이 태화관에서 선언서를 발표하고 스스로 붙잡혔다.',m_jeong:'탑골 공원에서는 정재용이 팔각정에 올라 선언서를 읽었다.',m_two:'선언서 발표는 3월 1일 오후 2시 무렵이었다.',m_tower:'탑골 공원에는 원각사지 십층 석탑이 있다.',m_gov:'이끌어 갈 조직이 필요하다는 뜻이 모여 대한민국 임시 정부가 세워졌다.'},
 hints:{m_print:'보성사 사장의 첫 이야기',m_33:'태화관 앞의 손병희',m_why:'약속 장소에 관한 선택',m_tae:'태화관 앞의 손병희',m_jeong:'탑골 공원의 낭독',m_two:'공원 옆 시계',m_tower:'공원의 돌탑',m_gov:'만세가 끝난 뒤 학생'},
 intro:['1919년 2월 28일, 경성','나라를 빼앗긴 지 9년째다.','당신은 인쇄소에서 일하는 학생이다. 사장님께 가자.'],
@@ -33,7 +33,7 @@ use(o){const id=o.id;
  else say(id=='pav'?'팔각정':id=='pr'?'보성사':'기와집',id=='pav'?'지붕이 여덟 모인 정자다.':id=='pr'?'기름 냄새와 종이 냄새가 난다.':'문이 굳게 닫혀 있다.')},
 tick(dt){if(g.st!=1)return;tm+=dt;safe-=dt;if(safe>0)return;for(const p of pat()){const dx=g.px-p.x,s=p.d==1?1:-1;if(g.py==p.y&&(dx*s>-0.8&&dx*s<4.2)){path=[];keys=[];goalObj=null;mv=null;say('순사','거기 학생! 품에 든 게 뭐야!');say('나','골목으로 달아났다. 선언서는 지켰지만 인쇄소까지 되돌아왔다.');then(()=>{g.px=10;g.py=31;g.d=0;trail=[];safe=60});run();return}}},
 draw(o,a,b,f){const k=o.k;
- if(k=='cop'){const s=o.d==1;x.fillStyle='rgba(255,211,77,.33)';x.fillRect(s?a+14:a-62,b+2,64,13);man(a|0,b|0,o.d,(f>>3)&1,'#2b3346',{hat:'cap',belt:'#c9a24a'})}
+ if(k=='cop'){const s=o.d==1;x.fillStyle='rgba(255,221,110,.42)';x.fillRect(s?a+14:a-62,b+2,64,13);for(let i=0;i<4;i++)lit(s?a+20+i*16:a-6-i*16,b+8,14);man(HF(a),HF(b),o.d,2+(f/4.5&3),'#2b3346',{hat:'cap',belt:'#c9a24a'})}
  else if(k=='crowd'){const j=g.st==5?Math.abs(Math.sin(f/9+o.i))*4|0:0;man(a|0,(b-j)|0,0,0,['#efe3cf','#2a2f3a','#d9a0a8','#c9d2d6'][o.i%4]);if(g.st==5)flag((a+13)|0,(b-j)|0)}
  else if(k=='pav'){P('#c9c4b8',a-2,b+24,52,8);[2,14,30,42].forEach(i=>P('#8e2b26',a+i,b+6,3,20));P('#3d4a52',a-6,b,60,7);P('#3d4a52',a+4,b-6,40,6);P('#3d4a52',a+16,b-11,16,5);P('#2f7a68',a-6,b+7,60,2)}
  else if(k=='tower'){for(let i=0;i<7;i++){P('#d9d5cb',a+i,b+10-i*5,16-i*2,3);P('#b3aea2',a+2+i,b+13-i*5,12-i*2,2)}P('#c9c4b8',a-2,b+13,20,3)}

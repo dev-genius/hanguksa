@@ -43,7 +43,7 @@ const arrow=(a,b,u,w)=>{ // (a,b)에서 (u,w) 쪽을 가리키는 화살표. 여
 /* ── 그리기 ── */
 const P=(c,a,b,w=1,h=1)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
 const rnd=(i,j,k)=>((i*73856093^j*19349663^k*83492791)>>>0)%97;
-const tile=(c,i,j,a,b,f)=>{const n=rnd(i,j,1);
+let tile=(c,i,j,a,b,f)=>{const n=rnd(i,j,1);
  if(c=='w'){P('#4f93b8',a,b,T,T);const s=(f>>4)+i*3&7;P('#86c3d9',a+s,b+4,5,1);P('#86c3d9',a+(s+7)%11,b+11,4,1);if(M[j-1]&&!'wbo'.includes(M[j-1][i]))P('#c9b27a',a,b,T,2);return}
  if(c=='o'){P('#79b4cb',a,b,T,T);const s=(f>>4)+i*3&7;P('#c4e2ea',a+s,b+5,6,1);P('#b9a27a',a+n%10,b+10,4,2);P('#b9a27a',a+(n*3)%11,b+2,3,2);return}
  if(c=='b'){P('#8a5b2c',a,b,T,T);for(let k=0;k<4;k++)P('#b98445',a,b+k*4,T,3);return}
@@ -73,7 +73,7 @@ const mood=(ox,oy,f)=>{const w=cw,h=ch,t=calm?0:f;
  if(gk!=w+'/'+h){gk=w+'/'+h;glow=document.createElement('canvas');glow.width=w;glow.height=h;const c=glow.getContext('2d');let q=c.createLinearGradient(0,0,w*.7,h);q.addColorStop(0,'rgba(255,226,150,.20)');q.addColorStop(.5,'rgba(255,226,150,0)');q.addColorStop(1,'rgba(38,40,96,.20)');c.fillStyle=q;c.fillRect(0,0,w,h);q=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.42,w/2,h/2,Math.max(w,h)*.72);q.addColorStop(0,'rgba(12,20,40,0)');q.addColorStop(1,'rgba(12,20,40,.30)');c.fillStyle=q;c.fillRect(0,0,w,h)}
  x.drawImage(glow,0,0)};
 /* o.hat: helm 투구, king 익선관, off 관모, fur 털모자, gat 갓 */
-const man=(a,b,d,f,c,o={})=>{const s='#e9b48a',hr=o.hr||'#2a1b17',l=f&1,h=o.hat;P('rgba(0,0,0,.22)',a+3,b+14,10,2);
+let man=(a,b,d,f,c,o={})=>{const s='#e9b48a',hr=o.hr||'#2a1b17',l=f&1,h=o.hat;P('rgba(0,0,0,.22)',a+3,b+14,10,2);
  P('#7a4a2b',a+4,b+13,3,l?1:2);P('#7a4a2b',a+9,b+13,3,l?2:1);
  P(c,a+3,b+8,10,5);P('#fff3',a+3,b+8,10,1);P(o.belt||'#4a3020',a+3,b+11,10,1);P(s,a+2,b+9,1,3);P(s,a+13,b+9,1,3);
  P(s,a+4,b+2,8,6);P(hr,a+4,b+1,8,2);P(hr,a+3,b+2,1,4);P(hr,a+12,b+2,1,4);if(!h)P(hr,a+7,b-1,2,2);
@@ -85,17 +85,18 @@ const man=(a,b,d,f,c,o={})=>{const s='#e9b48a',hr=o.hr||'#2a1b17',l=f&1,h=o.hat;
  if(h=='fur'){P('#6b4426',a+3,b-1,10,4);P('#a97b4a',a+3,b+2,10,2);P('#6b4426',a+2,b+3,2,4);P('#6b4426',a+12,b+3,2,4)}
  if(h=='cap'){P('#1b1f28',a+3,b,10,3);P('#1b1f28',a+4,b-2,8,2);P('#0f1218',a+(d==3?1:d==1?9:4),b+3,6,1);P('#e0b040',a+7,b,2,1)}
  if(h=='gat'){P('#17191d',a+1,b+2,14,1);P('#17191d',a+5,b-2,6,4)}};
-const house=(a,b,w,h,c='#3d4a52')=>{P('rgba(0,0,0,.2)',a+2,b+h-2,w-2,4);P('#e8c98d',a+4,b+12,w-8,h-13);for(let i=4;i<w-6;i+=12)P('#8e2b26',a+i,b+12,3,h-13);P('#5a2a1c',a+w/2-6|0,b+h-15,12,14);P(c,a-3,b+7,w+6,6);P(c,a+1,b+1,w-2,7);P('#fff2',a+1,b+1,w-2,2);P('#2f7a68',a-3,b+12,w+6,2)};
+let house=(a,b,w,h,c='#3d4a52')=>{P('rgba(0,0,0,.2)',a+2,b+h-2,w-2,4);P('#e8c98d',a+4,b+12,w-8,h-13);for(let i=4;i<w-6;i+=12)P('#8e2b26',a+i,b+12,3,h-13);P('#5a2a1c',a+w/2-6|0,b+h-15,12,14);P(c,a-3,b+7,w+6,6);P(c,a+1,b+1,w-2,7);P('#fff2',a+1,b+1,w-2,2);P('#2f7a68',a-3,b+12,w+6,2)};
 const tent=(a,b,c='#d8cbb0',k='#a99a7c')=>{P('rgba(0,0,0,.2)',a+2,b+29,30,3);for(let i=0;i<14;i++)P(i%5==4?k:c,a+15-i|0,b+3+i*2,2+i*2,2);P('#3a2416',a+12,b+19,8,12);P('#c8322c',a+15,b-4,2,7);P('#c8322c',a+17,b-4,6,4)};
 const flagD=(a,b,f,c='#d8402f')=>{P('#7a4a2b',a+7,b-6,2,20);const s=(f>>4)&1;P(c,a+9,b-6,8,3+s);P(c,a+9,b-3+s,6,3)};
 const draw=(o,a,b,f)=>{const k=o.k;
- if(k=='elder')man(a,b,2,0,'#b08cc0',{hr:'#eee6d6',beard:1});else if(k=='man')man(a,b,o.d??2,o.go?(f>>3)&1:(f>>5)&1,o.c,o.h_||{});
+ if(k=='elder')man(a,b,2,0,'#b08cc0',{hr:'#eee6d6',beard:1});else if(k=='man')man(a,b,o.d??2,o.go?2+(f/4.5&3):((f+o.x*9)>>5)&1,o.c,o.h_||{});
  else if(k=='farm'){man(a,b,3,0,'#d8a13a');P('#9aa3a5',a-2,b+9,5,2);P('#9aa3a5',a-1,b+11,3,1)}
- else if(k=='hut'){P('rgba(0,0,0,.2)',a+2,b+28,44,4);for(let i=0;i<13;i++)P(i%3?'#c99a4b':'#a97b35',a+22-i*1.7|0,b-8+i*3,4+(i*3.4|0),3);P('#3a2416',a+19,b+17,10,14);P('#7a4a2b',a+17,b+15,14,2);P('#7a4a2b',a+22,b-11,4,4)}
+ else if(k=='hut')hutD(a,b+3);
  else if(k=='house')house(a,b,o.w*T,o.h*T,o.c);else if(k=='tent')tent(a,b,o.c);
  else C().draw(o,a,b,f)};
 let sc=2,cw=0,ch=0;
-const size=()=>{const r=$('cv').getBoundingClientRect(),dp=window.devicePixelRatio||1;sc=Math.max(1,Math.round(r.width*dp/(10.5*T)));if(r.height*dp/sc<9*T)sc=Math.max(1,Math.floor(r.height*dp/(9*T)));cw=Math.max(1,Math.ceil(r.width*dp/sc));ch=Math.max(1,Math.ceil(r.height*dp/sc));cv.width=cw;cv.height=ch;x.imageSmoothingEnabled=false};
+const HF=v=>Math.round(v*2)/2;
+const size=()=>{const r=$('cv').getBoundingClientRect(),dp=window.devicePixelRatio||1;sc=Math.max(2,2*Math.round(r.width*dp/(11*T)/2));if(r.height*dp/sc<9*T)sc=Math.max(2,2*Math.floor(r.height*dp/(9*T)/2));cw=Math.max(1,Math.ceil(r.width*dp/sc));ch=Math.max(1,Math.ceil(r.height*dp/sc));cv.width=cw*2;cv.height=ch*2;x.setTransform(2,0,0,2,0,0);x.imageSmoothingEnabled=false};
 let cam=[0,0],fr=0,last=0;const TALK=['elder','man','farm','boat'];
 const frame=now=>{requestAnimationFrame(frame);if(!g||!$('book').hidden){last=now;return}const dt=Math.min(3,(now-last)/16.7||1),c=C();last=now;fr+=dt;
  if(mv){mv.t+=dt/11;if(mv.t>=1)mv=null}
@@ -104,17 +105,18 @@ const frame=now=>{requestAnimationFrame(frame);if(!g||!$('book').hidden){last=no
   else if(goalObj){const [o,i,j]=goalObj;goalObj=null;if(!o.walk){const d=D.findIndex(([p,r])=>inside(o,i+p,j+r));if(d>=0)g.d=d}act()}
   if(!talk){const n=near();$('act').textContent=c.label?.()||(!n?'살피기':TALK.includes(n.k)?'말하기':n.k=='flag'?'고르기':'살피기')}}
  else if(c.lock?.())$('act').textContent=c.label?.()||'살피기';
- const m=mv?mv.t:1,px=((mv?mv.x+(g.px-mv.x)*m:g.px)*T)|0,py=((mv?mv.y+(g.py-mv.y)*m:g.py)*T)|0;
+ const m=mv?mv.t:1,px=HF((mv?mv.x+(g.px-mv.x)*m:g.px)*T),py=HF((mv?mv.y+(g.py-mv.y)*m:g.py)*T),wk=mv?2+(fr/4.5&3):0;LTS=[];
  if(anim)anim.t+=dt;const [fx,fy]=c.focus?.(anim)||[px,py];
- const cl=(v,s,w)=>s<w?(s-w)/2|0:Math.max(0,Math.min(s-w,v));cam=[cl(fx+8-cw/2|0,c.W*T,cw),cl(fy+8-ch/2|0,c.H*T,ch)];
+ const cl=(v,s,w)=>s<w?HF((s-w)/2):Math.max(0,Math.min(s-w,v));cam=[cl(HF(fx+8-cw/2),c.W*T,cw),cl(HF(fy+4-ch/2),c.H*T,ch)];
  P(c.edge||'#3f7a3a',0,0,cw,ch);const [ox,oy]=cam;
  for(let j=Math.max(0,oy>>4);j<=Math.min(c.H-1,(oy+ch)>>4);j++)for(let i=Math.max(0,ox>>4);i<=Math.min(c.W-1,(ox+cw)>>4);i++){tile(M[j][i],i,j,i*T-ox,j*T-oy,fr|0);soft(i,j,i*T-ox,j*T-oy)}
- const L=c.obs().filter(o=>!c.hide?.(o,anim)).map(o=>({y:(o.y+(o.h||1))*T-(o.flat?99:0),f:()=>draw(o,Math.round(o.x*T-ox),Math.round(o.y*T-oy),fr|0),o}));
+ const L=c.obs().filter(o=>!c.hide?.(o,anim)).map(o=>({y:(o.y+(o.h||1))*T-(o.flat?99:0),f:()=>draw(o,HF(o.x*T-ox),HF(o.y*T-oy),fr|0),o}));
  for(let j=Math.max(0,oy>>4);j<=Math.min(c.H-1,(oy+ch>>4)+1);j++)for(let i=Math.max(0,(ox>>4)-1);i<=Math.min(c.W-1,(ox+cw>>4)+1);i++)if(M[j][i]=='t')L.push({y:j*T+15,f:()=>tree(i*T-ox,j*T-oy,i*7+j*3,calm?0:fr)});
- const F=c.followers?.()||[];if(!c.solo?.(anim)){F.forEach((n,k)=>{const a=trail[k]||[g.px,g.py,2],b=trail[k+1]||a,u=mv?b[0]+(a[0]-b[0])*m:a[0],w=mv?b[1]+(a[1]-b[1])*m:a[1];L.push({y:w*T+15,f:()=>n.d?n.d(u*T-ox|0,w*T-oy|0,a[2],mv?(fr>>3)&1:0):man(u*T-ox|0,w*T-oy|0,a[2],mv?(fr>>3)&1:0,n.c)})});
-  if(!c.gone?.())L.push({y:py+16,f:()=>{man(px-ox,py-oy,g.d,mv?(fr>>3)&1:0,'#3f6fb0',{band:1});c.me?.(px-ox,py-oy,g.d,fr|0)}})}
- L.sort((a,b)=>a.y-b.y).forEach(l=>l.f());mood(ox,oy,fr);
- if(!anim&&!talk)L.forEach(l=>{if(l.o&&!l.o.ghost&&c.target(l.o)){const a=Math.round(l.o.x*T-ox)+((l.o.w||1)*8)-2,b=Math.round(l.o.y*T-oy)-14-(l.o.k=='flag'?6:0)+Math.round(Math.sin(fr/12)*2);P('#2a1c14',a-1,b-1,6,11);P('#ffd34d',a,b,4,6);P('#ffd34d',a,b+7,4,2)}});
+ const F=c.followers?.()||[];if(!c.solo?.(anim)){F.forEach((n,k)=>{const a=trail[k]||[g.px,g.py,2],b=trail[k+1]||a,u=mv?b[0]+(a[0]-b[0])*m:a[0],w=mv?b[1]+(a[1]-b[1])*m:a[1];L.push({y:w*T+15,f:()=>n.d?n.d(HF(u*T-ox),HF(w*T-oy),a[2],mv?(fr>>3)&1:0):man(HF(u*T-ox),HF(w*T-oy),a[2],wk,n.c)})});
+  if(!c.gone?.()&&!mv&&M[g.py+1]?.[g.px]=='w'&&M[g.py][g.px]!='w')mirror(px-ox,py-oy,()=>man(px-ox,py-oy,g.d,0,'#3f6fb0',{band:1}));
+  if(!c.gone?.())L.push({y:py+16,f:()=>{man(px-ox,py-oy,g.d,wk||(fr>>5&1),'#3f6fb0',{band:1});c.me?.(px-ox,py-oy,g.d,fr|0)}})}
+ L.sort((a,b)=>a.y-b.y).forEach(l=>l.f());mood(ox,oy,fr);sky(ox,oy,fr,px-ox,py-oy);
+ if(!anim&&!talk)L.forEach(l=>{if(l.o&&!l.o.ghost&&c.target(l.o)){const a=Math.round(l.o.x*T-ox)+((l.o.w||1)*8)-2,b=Math.round(l.o.y*T-oy)-14-(l.o.k=='flag'?6:['man','elder','farm'].includes(l.o.k)?13:0)+Math.round(Math.sin(fr/12)*2);P('#2a1c14',a-1,b-1,6,11);P('#ffd34d',a,b,4,6);P('#ffd34d',a,b+7,4,2)}});
  if(!anim&&!talk){gt-=dt;if(gt<=0){gt=10;lead()}
   if(guide){const o=guide.o,a=(o.x+(o.w||1)/2)*T-ox,b=(o.y+(o.h||1)/2)*T-oy;if(a<4||b<4||a>cw-4||b>ch-4)arrow(Math.max(16,Math.min(cw-16,a)),Math.max(16,Math.min(ch-16,b)),a-cw/2,b-ch/2)}}
  if(anim){const p=Math.min(1,anim.t/anim.n);c.anim?.(anim,p,ox,oy,fr|0);if(p>=1){anim=null;run()}}};
@@ -139,8 +141,8 @@ const book=h=>{const b=$('book');keys=[];b.hidden=false;b.innerHTML=h;b.scrollTo
 const shut=()=>$('book').hidden=true;
 const go=c=>{g=typeof c=='number'?fresh(c):c;trail=[];path=[];goalObj=null;mv=null;anim=null;talk=null;q=[];$('low').className='';$('box').hidden=true;$('pad').hidden=false;build();shut();save();if(g.st==0&&C().intro&&!g.r){say(...C().intro);run()}};
 const WALK=()=>CH.filter(c=>!c.road).sort((a,b)=>(a.when??[-1000,612,993,1443][a.id])-(b.when??[-1000,612,993,1443][b.id])).map(c=>CH.indexOf(c));
-const hub=()=>{const s=mem('save'),W=WALK(),b=book(`<h1>한국사 걷기</h1><p>걸어가고, 말을 걸고, 직접 고르자. 고른 결과로 역사의 사실을 찾는다.</p>${studyTop(s)}<h2>이야기 장면</h2><div class="eras">${W.map(i=>{const c=CH[i],n=Object.keys(c.facts).length;return `<button data-c="${i}"><canvas width="72" height="72"></canvas><span><b>${c.name}</b>${c.era}<br>찾은 사실 ${n-left(i)}/${n}${done.includes(i)?' · 마침':''}</span></button>`}).join('')}</div><p>인물의 대사는 지어낸 것이고, 초록 상자의 사실만 기록과 연구를 요약했다. 연표의 근거: <a href="https://kstory.kr/ko/timeline" target="_blank" rel="noopener">케이스토리 한국사 연표</a>, 금성출판사 고등 한국사 연표. 문제는 새로 만든 것이며 기출문제가 아니다. 국사편찬위원회와는 관계없는 게임이다. 글꼴은 갈무리.</p>`);
- const keep=x;b.querySelectorAll('[data-c]').forEach(e=>{const i=+e.dataset.c;x=e.querySelector('canvas').getContext('2d');P(CH[i].sky||'#79b558',0,0,72,72);CH[i].icon();e.onclick=()=>go(i)});x=keep;
+const hub=()=>{const s=mem('save'),W=WALK(),b=book(`<h1>한국사 걷기</h1><p>걸어가고, 말을 걸고, 직접 고르자. 고른 결과로 역사의 사실을 찾는다.</p>${studyTop(s)}<h2>이야기 장면</h2><div class="eras">${W.map(i=>{const c=CH[i],n=Object.keys(c.facts).length;return `<button data-c="${i}"><canvas width="144" height="144"></canvas><span><b>${c.name}</b>${c.era}<br>찾은 사실 ${n-left(i)}/${n}${done.includes(i)?' · 마침':''}</span></button>`}).join('')}</div><p>인물의 대사는 지어낸 것이고, 초록 상자의 사실만 기록과 연구를 요약했다. 연표의 근거: <a href="https://kstory.kr/ko/timeline" target="_blank" rel="noopener">케이스토리 한국사 연표</a>, 금성출판사 고등 한국사 연표. 문제는 새로 만든 것이며 기출문제가 아니다. 국사편찬위원회와는 관계없는 게임이다. 글꼴은 갈무리.</p>`);
+ const keep=x;b.querySelectorAll('[data-c]').forEach(e=>{const i=+e.dataset.c;x=e.querySelector('canvas').getContext('2d');x.setTransform(2,0,0,2,0,0);P(CH[i].sky||'#79b558',0,0,72,72);CH[i].icon();e.onclick=()=>go(i)});x=keep;
  if($('cont'))$('cont').onclick=()=>go(s);studyOn()};
 const notes=()=>{const i=g.c;book(`<h1>사실 수첩</h1><p>${total()}개 가운데 ${facts.length}개를 찾았다. 다르게 골라 보면 새로운 사실이 나온다.</p><button class="next" id="shut">게임으로 돌아가기</button>${[i,...WALK()].filter((n,k,a)=>a.indexOf(n)==k&&!CH[n].road).map(n=>{const c=CH[n];return `<h2>${c.era}</h2><ul>${Object.keys(c.facts).map(k=>facts.includes(k)?`<li>${c.facts[k]}</li>`:`<li class="no">찾을 곳: ${c.hints[k]}</li>`).join('')}</ul><p>근거: ${c.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(', ')}</p>`}).join('')}`);$('shut').onclick=shut};
 const finish=()=>{const c=C(),i=g.c,W=WALK(),nx=W[W.indexOf(i)+1];if(!done.includes(i)){done.push(i);mem('done',done)}save();const n=left(i),e=c.exam,mix=e.order.map((o,k)=>({t:o[0],y:o[1],k})).sort((a,b)=>rnd(a.k,i,5)-rnd(b.k,i,5));let at=0,miss=0;
