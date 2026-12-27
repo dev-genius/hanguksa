@@ -16,7 +16,7 @@ const css=document.createElement('style');css.textContent=`#gd{position:fixed;in
 #gd table{width:100%;border-collapse:collapse;font-size:17px;margin:0 0 16px}#gd td{padding:6px 4px;border-bottom:1px solid #47665c}#gd td:last-child{text-align:right;white-space:nowrap}#gdt{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9998;background:#ffd34d;color:#2a1c14;border-radius:10px;padding:10px 18px;font:700 18px/1.4 "Noto Sans KR","Malgun Gothic",sans-serif;width:max-content;max-width:92vw}`;document.head.append(css);
 let el=null,lk=null;const show=h=>{close();el=document.createElement('div');el.id='gd';el.innerHTML=h;document.body.append(el);return q=>el.querySelector(q)},close=()=>{el?.remove();el=null;lk=null};
 const toast=t=>{document.getElementById('gdt')?.remove();const e=document.createElement('div');e.id='gdt';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),6000)};
-const now=()=>new Date().toTimeString().slice(0,5),need=()=>!window.gdOff&&/github\.io$/.test(location.hostname)&&!g('tok');
+const now=()=>new Date().toTimeString().slice(0,5),MUST=false,need=()=>MUST&&!window.gdOff&&/github\.io$/.test(location.hostname)&&!g('tok'); /* MUST를 true로 바꾸면 연결한 기기에서만 시작된다 */
 const KIND=[['t30','30분 더'],['cnt','횟수 처음으로'],['all','오늘 기록 모두 처음으로']];
 const apply=k=>{const t=today();if(k=='t30')t.x=Math.max(t.x,t.s-set().min*60)+1800;if(k=='cnt')t.n={};if(k=='all'){t.s=0;t.x=0;t.n={}}t.u=[...(t.u||[]),now()+' '+KIND.find(z=>z[0]==k)[1]];put(t);s('req',null);s('ask',null)};
 /* 막힌 화면: 요청 번호를 아빠에게 보내고, 받은 해제 번호를 넣는다 */
