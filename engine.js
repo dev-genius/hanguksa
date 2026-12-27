@@ -8,7 +8,7 @@ const fresh=(c,o)=>({c,st:0,fol:[],...CH[c].start,...o});
 const build=()=>{const c=C();M=[];for(let j=0;j<c.H;j++)M.push(Array(c.W).fill('.'));c.map((a,b,w,h,k)=>{for(let j=b;j<b+h;j++)for(let i=a;i<a+w;i++)if(M[j]&&i<c.W)M[j][i]=k},M)};
 const inside=(o,a,b)=>a>=o.x&&a<o.x+(o.w||1)&&b>=o.y&&b<o.y+(o.h||1);
 const solid=(a,b)=>a<0||b<0||a>=C().W||b>=C().H||C().solid.includes(M[b][a])||C().obs().some(o=>!o.walk&&inside(o,a,b));
-const save=()=>{mem('save',g);$('goal').textContent=C().goal();$('note').textContent=`수첩 ${facts.length}/${total()}`};
+const save=()=>{mem('save',g);$('goal').textContent=C().goal();$('note').textContent=C().spy||C().vault?'쪽지':`수첩 ${facts.length}/${total()}`};
 /* ── 대화 ── */
 const say=(who,...ls)=>ls.forEach(t=>q.push({who,t}));
 /* 사실 속의 연도와 사건 이름을 노랗게 짚어 준다 */
@@ -22,7 +22,7 @@ const run=()=>{const n=q.shift();if(!n){talk=null;$('low').className='';$('box')
  if(n.fn){n.fn();if(!anim)run();return}
  talk=n;keys=[];const b=$('box');b.hidden=false;$('pad').hidden=true;b.className=n.f?'fact':'';zoom();$('low').className=n.o?'ask':'';b.innerHTML='';
  const w=document.createElement('p');w.className='who';w.textContent=n.who;const p=document.createElement('p');if(n.f)p.innerHTML=em(n.t);else p.textContent=n.t;b.append(w,p);
- const all=n.o?.map((o,i)=>[...o.slice(0,1),o[1],i]);if(all&&all.every(o=>o[1]))for(let i=all.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]]}
+ const all=n.o?.map((o,i)=>[...o.slice(0,1),o[1],i]);if(all&&!n.fix&&all.every(o=>o[1]))for(let i=all.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]]}
  if(all)all.forEach(([l,f,i])=>{const e=document.createElement('button');e.className='o';e.dataset.i=i;e.textContent=l;e.onclick=()=>{blip(420);
    const rest=q;q=[];f&&f();q=q.concat(rest);run()};b.append(e)});
  else{const e=document.createElement('button');e.className='next';e.textContent='다음';e.onclick=()=>{blip(330);run()};b.append(e)}
@@ -70,7 +70,7 @@ const soft=(i,j,a,b)=>{const t=M[j][i];if(!'pmks'.includes(t))return;const gr=(p
  if(gr(-1,0)&&gr(0,-1))P(c,a,b,4,3);if(gr(1,0)&&gr(0,-1))P(c,a+12,b,4,3);if(gr(-1,0)&&gr(0,1))P(c,a,b+13,4,3);if(gr(1,0)&&gr(0,1))P(c,a+12,b+13,4,3)};
 let glow=null,gk='';const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const LF=[['#f6c1cf','#ffe3ea'],['#e8b04a','#d9803a'],['#d8ecc0','#a9d873']];
-const mood=(ox,oy,f)=>{const w=cw,h=ch,t=calm?0:f;
+const mood=(ox,oy,f)=>{if(C().room)return;const w=cw,h=ch,t=calm?0:f;
  x.fillStyle='rgba(24,42,66,.10)';for(let i=0;i<3;i++){const a=((i*190+t*.16-ox*1)%(w+260)+w+260)%(w+260)-130,b=((i*131-oy)%(h+180)+h+180)%(h+180)-90;for(let k=0;k<9;k++)x.fillRect(a-46+Math.abs(k-4)*8|0,b+k*7|0,96-Math.abs(k-4)*15,7)}
  if(!calm){const L=LF[(C().road?g.e:g.c)%3];for(let i=0;i<9;i++){const a=((i*71+t*(.22+i%3*.09)-ox*.9)%(w+20)+w+20)%(w+20)-10,b=((i*47+t*(.13+i%2*.08)-oy*.9)%(h+20)+h+20)%(h+20)-10;P(L[i%2],(a+Math.sin(t/22+i)*4)|0,b|0,(t/9+i|0)%2?3:2,2)}}
  if(gk!=w+'/'+h){gk=w+'/'+h;glow=document.createElement('canvas');glow.width=w;glow.height=h;const c=glow.getContext('2d');let q=c.createLinearGradient(0,0,w*.7,h);q.addColorStop(0,'rgba(255,226,150,.20)');q.addColorStop(.5,'rgba(255,226,150,0)');q.addColorStop(1,'rgba(38,40,96,.20)');c.fillStyle=q;c.fillRect(0,0,w,h);q=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.42,w/2,h/2,Math.max(w,h)*.72);q.addColorStop(0,'rgba(12,20,40,0)');q.addColorStop(1,'rgba(12,20,40,.30)');c.fillStyle=q;c.fillRect(0,0,w,h)}
@@ -145,20 +145,20 @@ const shut=()=>$('book').hidden=true;
 const go=c=>{g=typeof c=='number'?fresh(c):c;trail=[];path=[];goalObj=null;mv=null;anim=null;talk=null;q=[];$('low').className='';$('box').hidden=true;$('pad').hidden=false;build();shut();save();if(g.st==0&&C().intro&&!g.r){say(...C().intro);run()}};
 const story=i=>{if(GD.play('s'+i,CH[i].name,hub))go(i)};
 const WALK=()=>CH.filter(c=>!c.road).sort((a,b)=>(a.when??[-1000,612,993,1443][a.id])-(b.when??[-1000,612,993,1443][b.id])).map(c=>CH.indexOf(c));
-window.gdName=()=>!$('book').hidden?($('book').querySelector('.bar')?.firstChild?.textContent.replace(/ ?\d+\/\d+/,'').trim()||'메뉴와 결과'):C().road?'시간의 길':'이야기: '+C().name;
+window.gdName=()=>!$('book').hidden?($('book').querySelector('.bar')?.firstChild?.textContent.replace(/ ?\d+\/\d+/,'').trim()||'메뉴와 결과'):C().spy||C().vault?C().name:C().road?'시간의 길':'이야기: '+C().name;
 addEventListener('gdlock',()=>{keys=[];path=[];if(td)td.stop=1,$('tp')&&($('tp').textContent='이어서 하기');ac?.suspend()});
 const hub=()=>{const s=mem('save'),W=WALK(),w=wal(),b=book(`<h1>한국사 게임 모음</h1><div class="wal"><span>엽전 <b>${w.c}</b></span><span>보석 <b>${w.g}</b></span><button id="shop">꾸미기</button></div>${studyTop(s)}<p class="tl">오늘 ${GD.hm(GD.used())} 했다${GD.limited()?' · 남은 시간 '+GD.hm(GD.left()):''}<button id="par">보호자</button></p>${GD.net.tok?'<p>기록은 아빠와 함께 봐요.</p>':''}<p class="tl">글자 크기<button id="zb">${['보통','크게','아주 크게'][zoom()]}</button></p><h2>게임 고르기</h2><div class="games">${GAMES.map(([k,n,t])=>`<button data-g="${k}"><canvas width="144" height="96"></canvas><b>${n}</b><span>${t}</span></button>`).join('')}</div><h2>이야기 장면</h2><div class="eras">${W.map(i=>{const c=CH[i],n=Object.keys(c.facts).length;return `<button data-c="${i}"><canvas width="144" height="144"></canvas><span><b>${c.name}</b>${c.era}<br>찾은 사실 ${n-left(i)}/${n}${done.includes(i)?' · 마침':''}</span></button>`}).join('')}</div><p>인물의 대사는 지어낸 것이고, 초록 상자의 사실만 기록과 연구를 요약했다. 연표의 근거: <a href="https://kstory.kr/ko/timeline" target="_blank" rel="noopener">케이스토리 한국사 연표</a>, 금성출판사 고등 한국사 연표. 문제는 새로 만든 것이며 기출문제가 아니다. 국사편찬위원회와는 관계없는 게임이다.</p>`);
  const keep=x;b.querySelectorAll('[data-c]').forEach(e=>{const i=+e.dataset.c;x=e.querySelector('canvas').getContext('2d');x.setTransform(2,0,0,2,0,0);P(CH[i].sky||'#79b558',0,0,72,72);CH[i].icon();e.onclick=()=>story(i)});x=keep;
  b.querySelectorAll('[data-g]').forEach(e=>{const z=GAMES.find(z=>z[0]==e.dataset.g);gicon(z[0],e.querySelector('canvas'));e.onclick=z[3]});$('shop').onclick=shop;$('par').onclick=GD.parent;$('zb').onclick=()=>{$('zb').textContent=['보통','크게','아주 크게'][zoom((zoom()+1)%3)]};if($('cont'))$('cont').onclick=()=>go(s);studyOn()};
 const notes=()=>{const i=g.c;book(`<h1>사실 수첩</h1><p>${total()}개 가운데 ${facts.length}개를 찾았다. 다르게 골라 보면 새로운 사실이 나온다.</p><button class="next" id="shut">게임으로 돌아가기</button>${[i,...WALK()].filter((n,k,a)=>a.indexOf(n)==k&&!CH[n].road).map(n=>{const c=CH[n];return `<h2>${c.era}</h2><ul>${Object.keys(c.facts).filter(k=>facts.includes(k)).map(k=>`<li>${em(c.facts[k])}</li>`).join('')}${Object.entries(Object.keys(c.facts).filter(k=>!facts.includes(k)).reduce((o,k)=>(o[c.hints[k]]=(o[c.hints[k]]||0)+1,o),{})).map(([h,n])=>`<li class="no">${h}에 숨은 사실 ${n}개</li>`).join('')}</ul><p>근거: ${c.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(', ')}</p>`}).join('')}`);$('shut').onclick=shut};
 const finish=()=>{const c=C(),i=g.c,W=WALK(),nx=W[W.indexOf(i)+1];let pay='';if(!done.includes(i)){done.push(i);mem('done',done);pay=earn(50,1)}save();const n=left(i),e=c.exam,mix=e.order.map((o,k)=>({t:o[0],y:o[1],k})).sort((a,b)=>rnd(a.k,i,5)-rnd(b.k,i,5));let at=0,miss=0;
- book(`<h1>${c.era}를 마쳤다</h1><p>${c.end}</p>${pay}<h2>시험에서는 이렇게 묻는다</h2><p>${e.note}</p><p id="tip"><b>먼저 일어난 일부터 차례로 누르자.</b></p><div class="ord">${mix.map(m=>`<button data-k="${m.k}">${m.t}</button>`).join('')}</div><p>${n?`이 시대에 아직 못 찾은 사실이 ${n}개 있다. 고르지 않은 길에 숨어 있다.`:'이 시대의 사실을 모두 찾았다!'}</p>${nx!==undefined?`<button class="next" id="nx">다음 이야기로: ${CH[nx].name}</button>`:''}${n?'<button class="next" id="st">이 장면 더 둘러보기</button>':''}<button class="next" id="nl">사실 수첩 보기</button><button class="next" id="hb">시대 고르기</button>`);jingle();
+ book(`<h1>${c.era}를 마쳤다</h1><p>${c.end}</p>${pay}<h2>시험에서는 이렇게 묻는다</h2><p>${e.note}</p><p id="tip"><b>먼저 일어난 일부터 차례로 누르자.</b></p><div class="ord">${mix.map(m=>`<button data-k="${m.k}">${m.t}</button>`).join('')}</div>${e.p?`<h2>헷갈리지 말자</h2><ul>${e.p.map(t=>`<li>${t}</li>`).join('')}</ul><button class="next" id="xq">이 시대 시험 문제 ${e.ev.split(',').length}개 풀기</button>`:''}<p>${n?`이 시대에 아직 못 찾은 사실이 ${n}개 있다. 고르지 않은 길에 숨어 있다.`:'이 시대의 사실을 모두 찾았다!'}</p>${nx!==undefined?`<button class="next" id="nx">다음 이야기로: ${CH[nx].name}</button>`:''}${n?'<button class="next" id="st">이 장면 더 둘러보기</button>':''}<button class="next" id="nl">사실 수첩 보기</button><button class="next" id="hb">시대 고르기</button>`);jingle();
  document.querySelectorAll('.ord button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(b.className=='ok')return;if(k==at){b.className='ok';b.textContent=`${e.order[k][1]} · ${e.order[k][0]}`;at++;blip(520);if(at==e.order.length){$('tip').textContent=miss?`순서를 다 맞췄다. ${miss}번 헷갈렸다.`:'한 번에 다 맞췄다!';jingle()}else $('tip').textContent='맞다. 그다음은?'}else{miss++;b.className='bad';blip(160,.15);$('tip').textContent='그보다 먼저 일어난 일이 있다.';setTimeout(()=>b.className=='bad'&&(b.className=''),700)}});
- if($('nx'))$('nx').onclick=()=>story(nx);if($('st'))$('st').onclick=shut;$('nl').onclick=notes;$('hb').onclick=hub};
+ if($('xq'))$('xq').onclick=()=>quiz(c.name,pick(e.ev.split(',').map(t=>EV.find(v=>v.t==t)),99),['what','king','mid','about'],1);if($('nx'))$('nx').onclick=()=>story(nx);if($('st'))$('st').onclick=shut;$('nl').onclick=notes;$('hb').onclick=hub};
 $('note').onclick=notes;$('home').onclick=hub;
 const ro=new ResizeObserver(size);
 const boot=()=>{ro.observe($('cv'));size();
- const start=d=>{const s=d&&d.g||mem('save');if(s&&s.c===undefined){s.c=0;mem('save',s)}g=s||fresh(0);if(g.r&&[1,4].includes(g.st))g=fresh(0,{r:1});build();$('goal').textContent=C().goal();$('note').textContent=`수첩 ${facts.length}/${total()}`;if(d&&d.g)shut();else hub()};
+ const start=d=>{let s=d&&d.g||mem('save');if(s&&s.s&&s.c===RI&&s.ev!==EV.length){s=null;mem('save',null)}if(s&&s.c===undefined){s.c=0;mem('save',s)}g=s||fresh(0);if(g.r&&[1,4].includes(g.st))g=fresh(0,{r:1});build();$('goal').textContent=C().goal();$('note').textContent=`수첩 ${facts.length}/${total()}`;if(d&&d.g)shut();else hub()};
  window.claude?.hot?.snapshot?.(()=>$('book').hidden?{g}:{});
  if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start();
  if(!g)start();requestAnimationFrame(frame);window.hub=hub};

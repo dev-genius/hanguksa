@@ -5,10 +5,13 @@ const TMODE=[['전 시대',[0,1,2,3,4,5,6,7,8]],['고대',[0,1,2]],['고려와 �
 let td=null;
 const tdAt=s=>{for(let i=1;i<TP.length;i++){const [a,b]=TP[i-1],[c,d]=TP[i],l=Math.abs(c-a)+Math.abs(d-b);if(s<=l)return[a+(c-a)*s/l,b+(d-b)*s/l,c>a?1:c<a?3:2];s-=l}return null};
 /* 관문의 조건 만들기: 답이 갈릴 수 있는 사건은 섞지 않는다 */
+/* 서로 겹쳐서 가르기 애매한 갈래는 한 관문에 섞지 않는다 */
+const APART=[/인물|실학자|의열/,/문화|유산|건축|책/,/제도|기구|지방|중앙/,/제도|경제|농업/,/정책|기구와 시설/,/독립운동 기지|독립군|단체/,/단체|인물/,/사회|헌법|전쟁|정부/];
 const tdRule=es=>{const A=EV.filter(v=>es.includes(v.e)),B=A.filter(v=>!v.ap),near=(l,c,n)=>pick(l.sort((a,b)=>Math.abs(a.i-c)-Math.abs(b.i-c)).slice(0,12),n),mid=l=>l[l.length/2|0].i,R=[];
- const e=pick(es,1)[0],era=EV.filter(v=>v.e==e),ne=EV.filter(v=>Math.abs(v.e-e)==1&&!(e==3&&/^고려/.test(v.k))&&v.t!='8·15 광복');if(e)R.push({t:`${ERAS[e][0]}의 일`,g:pick(era,4),b:near(ne,mid(era),4)});
+ const e=pick(es,1)[0],era=EV.filter(v=>v.e==e&&!v.th),ne=EV.filter(v=>!v.th&&Math.abs(v.e-e)==1&&!(e==3&&/^고려/.test(v.k))&&v.t!='8·15 광복');if(e)R.push({t:`${ERAS[e][0]}의 일`,g:pick(era,4),b:near(ne,mid(era),4)});
  const ks=[...new Set(A.map(v=>v.k).filter(Boolean))].filter(k=>A.filter(v=>v.k==k).length>2);if(ks.length){const k=pick(ks,1)[0],g_=A.filter(v=>v.k==k),o=EV.filter(v=>v.k&&v.k!=k&&Math.abs(v.e-g_[0].e)<2);for(let i=0;i<2;i++)R.push({t:`${k} 때의 일`,g:pick(g_,4),b:near(o,mid(g_),4)})}
  for(const n of ['고구려','신라','발해']){const g_=A.filter(v=>v.k.startsWith(n+' '));if(g_.length>3)R.push({t:`${n} 왕 때의 일`,g:pick(g_,4),b:near(EV.filter(v=>v.k&&!v.k.startsWith(n+' ')&&v.e>0&&v.e<3),mid(g_),4)})}
+ for(let i=0;i<3;i++){const t=pick(A.filter(v=>v.th),1)[0];if(!t)break;const g_=A.filter(v=>v.th&&v.e==t.e&&v.lb==t.lb),o=EV.filter(v=>v.th&&v.e==t.e&&v.lb!=t.lb&&!APART.some(r=>r.test(v.lb)&&r.test(t.lb)));if(g_.length>3)R.push({t:t.lb,g:pick(g_,4),b:near(o,mid(g_),4)})}
  for(let i=0;i<2;i++){const p=pick(B.slice(5,-5),1)[0],up=B.filter(v=>v.y>p.y).slice(0,9),dn=B.filter(v=>v.y<p.y).slice(-9);if(up.length>3&&dn.length>3)R.push(i?{t:`"${p.t}"보다 먼저 일어난 일`,g:pick(dn,4),b:pick(up,4),p}:{t:`"${p.t}"보다 뒤에 일어난 일`,g:pick(up,4),b:pick(dn,4),p})}
  return pick(R.filter(r=>r.g.length>2&&r.b.length>2),1)[0]};
 const tdMenu=()=>{td=null;const best=mem('td')||{};book(`<p class="bar">타워디펜스<button id="hb">처음 화면</button></p><h1>시간의 관문</h1><p>역사의 조각들이 관문으로 몰려온다. <b>조건에 맞는 사건은 들여보내고</b>, 섞여 든 다른 시대의 조각은 막아야 한다.</p><ul><li>이름표를 누르면 표적이 된다. 탑은 표적만 쏜다.</li><li>빈터를 눌러 탑을 세운다. 군량은 바르게 가려낼 때마다 들어온다.</li><li>잘못 막거나 잘못 들여보내면 성문이 상한다. 그때마다 그 사건의 연도를 알려 준다.</li></ul><h2>어느 관문을 지킬까?</h2><div class="eras">${TMODE.map(([n],i)=>`<button data-m="${i}" class="plain"><span><b>${n}</b>관문 다섯 번${best[i]!==undefined?` · 최고 기록 ${best[i]}개`:''}</span></button>`).join('')}</div>`);$('hb').onclick=hub;document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>tdStart(+b.dataset.m))};
