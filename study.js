@@ -24,7 +24,7 @@ const make=(v,kinds)=>{for(const k of mix(kinds)){const r=Q[k](v);if(r)return{..
 const NUM=['①','②','③','④','⑤'];
 const quiz=(name,list,kinds,rec)=>{let n=0,ok=0;const L=list.map(v=>({v})),bad=[];
  const next=()=>{if(n>=L.length)return end();const it=L[n],q=make(it.v,kinds);
-  const b=book(`<p class="bar">${name} ${n+1}/${L.length}<button id="out">그만하기</button></p><h2>${it.re?'다시 한 번. ':''}${q.h}</h2>${q.box?`<div class="src">${q.box}</div>`:''}<div class="ans">${q.o.map((o,i)=>`<button data-i="${i}">${NUM[i]} ${o.t}</button>`).join('')}</div><div id="res" aria-live="polite"></div>`);
+  const b=book(`<p class="bar">${name} ${n+1}/${L.length}<button id="out">그만하기</button></p><h2>${it.re?'다시 한 번. ':''}${q.h}</h2>${q.box?`<div class="src">${/^\(가\)/.test(q.box)?q.box.split('<br>').map(l=>`<span class="ln">${l}</span>`).join(''):q.box}</div>`:''}<div class="ans">${q.o.map((o,i)=>`<button data-i="${i}">${NUM[i]} ${o.t}</button>`).join('')}</div><div id="res" aria-live="polite"></div>`);
   $('out').onclick=()=>n?end():hub();
   b.querySelectorAll('.ans button').forEach(e=>e.onclick=()=>{const o=q.o[+e.dataset.i];
    b.querySelectorAll('.ans button').forEach((z,i)=>{const w=q.o[i];z.disabled=true;z.className=w.ok?'ok':z==e?'bad':'';if(w.r)z.insertAdjacentHTML('beforeend',`<small>${w.r}</small>`)});

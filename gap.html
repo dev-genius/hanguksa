@@ -551,7 +551,25 @@
       .stage-grid { grid-template-columns: 1fr; }
       .game-title { font-size: 22px; }
     }
-  </style>
+  
+    /* 가독성: 작은 글씨를 키우고 글자 그림자를 없앤다 */
+    .stat-badge, .combo-badge { font-size: 16px !important; padding: 4px 8px !important; text-shadow: none !important; }
+    .hud-btn { font-size: 16px !important; padding: 6px 8px !important; min-height: 44px; text-shadow: none !important; }
+    .pixel-btn { text-shadow: none !important; }
+    .diff-btn { font-size: 17px !important; min-height: 48px; width: 100%; }
+    .era-tag, .era-year { font-size: 16px !important; }
+    .era-tag { background: #a82822; } .era-tag.tag-b { background: #1f5f96; }
+    .era-year { color: #7a2f10 !important; }
+    .era-title { font-size: 19px !important; line-height: 1.3; text-shadow: none !important; }
+    .action-btn { font-size: 20px !important; line-height: 1.25; }
+    #btn-pass { background: #1c7a45 !important; }
+    .game-subtitle { font-size: 18px !important; line-height: 1.6; text-align: left !important; }
+    .stage-card-head { font-size: 20px !important; } .stage-card-meta { font-size: 17px !important; color: #ecd9b0 !important; }
+    .stage-card-meta * { color: inherit !important; }
+    .wrong-item { font-size: 18px !important; line-height: 1.5; } .wrong-year, .wrong-pos { font-size: 16px !important; }
+    .wrong-note-title { font-size: 18px; }
+    #feedback-banner { font-size: 19px !important; line-height: 1.4; }
+</style>
 </head>
 <body>
   <div id="app">
@@ -564,10 +582,10 @@
         <div class="combo-badge" id="combo-display">콤보: 0</div>
       </div>
       <div class="hud-controls">
-        <button id="btn-hint" class="pixel-btn hud-btn">연도힌트 OFF</button>
-        <button id="btn-bgm" class="pixel-btn hud-btn">🎵 BGM ON</button>
-        <button id="btn-sfx" class="pixel-btn hud-btn">🔊 효과음 ON</button>
-        <button id="btn-pause" class="pixel-btn hud-btn">⏸ 일시정지</button>
+        <button id="btn-hint" class="pixel-btn hud-btn">힌트 꺼짐</button>
+        <button id="btn-bgm" class="pixel-btn hud-btn">음악 켜짐</button>
+        <button id="btn-sfx" class="pixel-btn hud-btn">소리 켜짐</button>
+        <button id="btn-pause" class="pixel-btn hud-btn">멈춤</button>
       </div>
     </div>
 
@@ -598,11 +616,11 @@
     <!-- 하단 조작 바 -->
     <div id="controls">
       <button id="btn-shoot" class="pixel-btn crimson action-btn">
-        <span>🏹 쏘기 (다른 시기)</span>
+        <span>쏘기<br>다른 시기</span>
         <span class="sub-label">몬스터 직접 클릭/터치 또는 [Space / Enter]</span>
       </button>
       <button id="btn-pass" class="pixel-btn jade action-btn">
-        <span>⏩ 통과 (사이 시기)</span>
+        <span>통과<br>사이 시기</span>
         <span class="sub-label">가장 앞 몬스터를 성문으로 빠르게 통과 [D / →]</span>
       </button>
     </div>
@@ -612,15 +630,16 @@
       <div class="modal-box">
         <h1 class="game-title">⚔️ 역사 틈새 방어전 🏯</h1>
         <p class="game-subtitle">
-          심화 시험의 <strong>「(가)와 (나) 사이」</strong> 문제를 활로 푼다.<br />
-          왼쪽 (가) 성문에서 오른쪽 (나) 성문으로 걸어가는 사건 몬스터 중,<br />
-          <strong>사이 시기는 통과</strong>시키고 <strong>다른 시기는 클릭(또는 활 쏘기)으로 격추</strong>하세요!
+          왼쪽 (가) 성문과 오른쪽 (나) 성문 사이를 사건 몬스터가 걸어간다.<br />
+          <strong>두 사건 사이에 일어난 일은 통과</strong>시킨다.<br />
+          <strong>그보다 앞이나 뒤의 일은 활로 쏜다.</strong><br />
+          몬스터를 직접 눌러도 된다.
         </p>
 
         <div class="difficulty-bar">
-          <button class="pixel-btn diff-btn" data-diff="study">🐢 느림 (공부 모드)</button>
-          <button class="pixel-btn diff-btn selected" data-diff="normal">⚔️ 보통 (실전 모드)</button>
-          <button class="pixel-btn diff-btn" data-diff="fast">⚡ 빠름 (타임어택)</button>
+          <button class="pixel-btn diff-btn" data-diff="study">느림: 공부할 때</button>
+          <button class="pixel-btn diff-btn selected" data-diff="normal">보통: 실전처럼</button>
+          <button class="pixel-btn diff-btn" data-diff="fast">빠름: 시간 승부</button>
         </div>
 
         <div id="stage-grid" class="stage-grid"></div>
@@ -649,15 +668,15 @@
 
         <div class="result-stats">
           <div class="result-stat-item">
-            <div style="font-size: 12px; color: #d9c290;">최종 점수</div>
+            <div style="font-size: 16px; color: #f0dfb8;">최종 점수</div>
             <div id="res-score" class="result-stat-val">0</div>
           </div>
           <div class="result-stat-item">
-            <div style="font-size: 12px; color: #d9c290;">정답률</div>
+            <div style="font-size: 16px; color: #f0dfb8;">정답률</div>
             <div id="res-acc" class="result-stat-val">0%</div>
           </div>
           <div class="result-stat-item">
-            <div style="font-size: 12px; color: #d9c290;">최대 콤보</div>
+            <div style="font-size: 16px; color: #f0dfb8;">최대 콤보</div>
             <div id="res-combo" class="result-stat-val">0</div>
           </div>
         </div>
@@ -1697,7 +1716,7 @@
       ctx.fillStyle = isLeft ? '#d9383a' : '#2b82c9';
       ctx.fillRect(gx + gateW / 2 - 16, gy + gateH * 0.36, 32, 16);
       ctx.fillStyle = '#fff';
-      ctx.font = 'bold 12px '+FT;
+      ctx.font = 'bold 17px '+FT;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(isLeft ? '(가)' : '(나)', gx + gateW / 2, gy + gateH * 0.36 + 8);
@@ -1754,7 +1773,7 @@
 
       // 양피지 사건 이름표
       const label = m.event.name;
-      const fontSize = 16;
+      const fontSize = 18;
       ctx.font = `bold ${fontSize}px ${FT}`;
       const textW = ctx.measureText(label).width;
       const boxW = textW + 16;
@@ -1808,7 +1827,7 @@
       state.floatingTexts.forEach(ft => {
         ctx.save();
         ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
-        ctx.font = 'bold 16px '+FT;
+        ctx.font = 'bold 17px '+FT;
         ctx.textAlign = 'center';
         ctx.fillStyle = '#1a120d';
         ctx.fillText(ft.text, ft.x * W + 2, ft.y * H + 2);
@@ -2016,7 +2035,7 @@
     btnHint.addEventListener('click', () => {
       audio.click();
       state.showYearHint = !state.showYearHint;
-      btnHint.textContent = state.showYearHint ? '연도힌트 ON' : '연도힌트 OFF';
+      btnHint.textContent = state.showYearHint ? '힌트 켜짐' : '힌트 꺼짐';
       btnHint.classList.toggle('active-toggle', state.showYearHint);
       updateHUD();
     });
@@ -2024,14 +2043,14 @@
     const btnBgm = document.getElementById('btn-bgm');
     btnBgm.addEventListener('click', () => {
       audio.bgmMuted = !audio.bgmMuted;
-      btnBgm.textContent = audio.bgmMuted ? '🔇 BGM OFF' : '🎵 BGM ON';
+      btnBgm.textContent = audio.bgmMuted ? '음악 꺼짐' : '음악 켜짐';
       if (!audio.bgmMuted) audio.startBGM();
     });
 
     const btnSfx = document.getElementById('btn-sfx');
     btnSfx.addEventListener('click', () => {
       audio.sfxMuted = !audio.sfxMuted;
-      btnSfx.textContent = audio.sfxMuted ? '🔇 효과음 OFF' : '🔊 효과음 ON';
+      btnSfx.textContent = audio.sfxMuted ? '소리 꺼짐' : '소리 켜짐';
       if (!audio.sfxMuted) audio.click();
     });
 

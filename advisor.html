@@ -5,7 +5,6 @@
 <title>어전의 참모</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:dark;--wall:#4a1416;--wood:#6f2020;--deep:#2f0c0f;--paper:#f6f1ea;--ink:#241314;--jade:#7fd6b8;--jadeD:#17614d;--soft:#e9c9c2}
 *{box-sizing:border-box;min-width:0}
@@ -57,6 +56,11 @@ a{color:inherit}
 .log{display:grid;gap:9px;padding:0;margin:0;list-style:none}
 .log li{background:var(--wood);border-radius:10px;padding:10px 14px;font-size:15px}
 .log b{display:block}
+/* 가독성: 가는 글꼴을 굵은 기본 글꼴로 바꾸고 작은 글씨를 키운다 */
+body{font:600 19px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+h1,h2,.t{font-family:inherit;font-weight:800;line-height:1.3}#body h1{font-size:34px}#body h2{font-size:25px}
+#bar div,#snd,.opt span,.rec small,.note,.plain,#date,.chg{font-size:17px}.say b{font-size:17px}.log li{font-size:18px}
+.opt span,.note,.plain{color:#ffe3dc}.opt span{font-weight:500}.rec .t{font-size:22px}.rec q{font-size:20px}
 </style>
 </head>
 <body>
