@@ -9,7 +9,7 @@
 <div id="un"></div><button class="b2" id="re">새로 읽기</button>
 <h2>오늘 한 것</h2><table id="w"></table><h2>지난 2주</h2><table id="d"></table>
 <h2>자주 틀린 사건</h2><p>지난 2주 동안 틀린 횟수다. 교재에서 함께 짚어 주면 좋다.</p><table id="x"></table><h2>공부한 만큼</h2><table id="pr"></table>
-<h2>제한 바꾸기</h2><label for="m1">하루 이용 시간(분)</label><input id="m1" type="number" min="10" max="600"><label for="m2">같은 판을 하루에 할 수 있는 횟수</label><input id="m2" type="number" min="1" max="20"><button id="sv">제한 저장</button>
+<h2>제한 바꾸기</h2><p id="os"></p><button id="ob"></button><label for="m1">하루 이용 시간(분)</label><input id="m1" type="number" min="10" max="600"><label for="m2">같은 판을 하루에 할 수 있는 횟수</label><input id="m2" type="number" min="1" max="20"><button id="sv">제한 저장</button>
 <details id="cn"><summary>딸 휴대폰 연결하기</summary><p>보호자 암호를 정하고 QR을 띄운 뒤, 딸 휴대폰 카메라로 찍는다. QR에는 열쇠가 들어 있으니 캡처해서 보내지 않는다.</p><label for="pw">게임에서만 쓸 보호자 암호(6자 이상)</label><input id="pw" type="password" autocomplete="off"><button id="qb">QR 띄우기</button><div id="qr" role="img" aria-label="연결 QR" hidden></div></details>
 <details><summary>이 휴대폰 연결 끊기</summary><p>이 화면에서 열쇠를 지운다. 기록은 저장소에 그대로 남는다.</p><button class="b2" id="off">연결 끊기</button></details></section>
 <details id="num"><summary>인터넷이 안 될 때 번호로 풀기</summary><p>딸이 보낸 요청 번호를 넣고 풀어 줄 것을 고르면 해제 번호가 나온다. 번호는 한 번만 쓸 수 있다.</p>
@@ -18,23 +18,24 @@
 <script>
 const $=i=>document.getElementById(i),KEY='dolmen-dad-tok',hm=GD.hm;let tok='',D={},shut;try{tok=localStorage.getItem(KEY)||''}catch(e){}
 const row=(t,a,b)=>{const r=t.insertRow();r.insertCell().append(...[].concat(a));r.insertCell().textContent=b},say=t=>$('msg').textContent=t,err=e=>say(e.name=='TypeError'?'인터넷에 연결할 수 없습니다.':e.message);
-const lim=()=>({min:120,max:2,...D.set}),day=()=>GD.in.day(),of=k=>({s:0,x:0,n:{},w:{},m:{},...D.log?.[k]});
+const lim=()=>({on:false,min:120,max:2,...D.set}),day=()=>GD.in.day(),of=k=>({s:0,x:0,n:{},w:{},m:{},...D.log?.[k]});
 const days=n=>Array.from({length:n},(_,i)=>{const d=new Date();d.setDate(d.getDate()-i);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')});
 const draw=()=>{$('join').hidden=!!tok;$('main').hidden=!tok;$('num').open=false;if(!tok)return;
  const t=of(day()),c=lim(),all=c.min*60+t.x,P=D.prog||{},F=(k,n)=>P['dolmen-'+k]??n;
- $('use').textContent=`${hm(t.s)} / ${hm(all)}`;$('at').textContent=D.at?`마지막 저장 ${D.at}${t.u?.length?' · 오늘 풀어 준 것: '+t.u.join(', '):''}`:'아직 들어온 기록이 없다. 아래에서 딸 휴대폰을 연결하면 된다.';
+ $('use').textContent=c.on?`${hm(t.s)} / ${hm(all)}`:hm(t.s);$('at').textContent=D.at?`마지막 저장 ${D.at}${t.u?.length?' · 오늘 풀어 준 것: '+t.u.join(', '):''}`:'아직 들어온 기록이 없다. 아래에서 딸 휴대폰을 연결하면 된다.';
  $('ask').hidden=!D.ask;$('ask').textContent=D.ask?'딸의 부탁: '+D.ask:'';
  for(const i of ['w','d','x','pr'])$(i).textContent='';
  Object.entries(t.w).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>row($('w'),k,hm(v)));if(!$('w').rows.length)row($('w'),'아직 없다.','');
  const L=days(14),mx=Math.max(c.min*60,...L.map(k=>of(k).s));const st=Object.keys(D.log||{}).sort()[0]||day();L.filter(k=>k>=st).forEach(k=>{const n=of(k).s,b=document.createElement('span');b.className='bar'+(n>c.min*60?' over':'');b.style.width=n/mx*100+'%';if(!n)b.style.visibility='hidden';row($('d'),[k.slice(5).replace('-','월 ')+'일',b],hm(n))});
  const m={};L.forEach(k=>Object.entries(of(k).m).forEach(([e,n])=>m[e]=(m[e]||0)+n));Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,15).forEach(([e,n])=>row($('x'),e,n+'번'));if(!$('x').rows.length)row($('x'),'아직 없다.','');
  const S=Object.values(F('srs',{}));row($('pr'),'만난 사건',S.length+' / 207');row($('pr'),'익숙해진 사건',S.filter(v=>v[0]>=3).length+'개');row($('pr'),'이야기에서 찾은 사실',F('facts',[]).length+' / 79');row($('pr'),'마친 이야기',F('done',[]).length+'편');row($('pr'),'엽전과 보석',`${F('coin',{}).c||0} · ${F('coin',{}).g||0}`);
- $('m1').value=c.min;$('m2').value=c.max};
+ $('un').hidden=!c.on;$('os').textContent=c.on?'지금은 제한이 켜져 있다.':'지금은 제한 없이 자유롭게 할 수 있다.';$('ob').textContent=c.on?'제한 끄기':'제한 켜기';$('m1').value=c.min;$('m2').value=c.max};
 const load=async()=>{if(!tok)return draw();say('기록을 읽는 중…');try{D=(await GD.net.read(tok)).doc||{};draw();say('')}catch(e){err(e);if(/열쇠/.test(e.message)){$('join').hidden=false}}};
-const save=async(f,t)=>{document.querySelectorAll('#un button,#sv').forEach(b=>b.disabled=true);say('저장하는 중…');try{D=await GD.net.edit(tok,f);draw();say(t)}catch(e){err(e)}document.querySelectorAll('#un button,#sv').forEach(b=>b.disabled=false);scrollTo(0,0)};
+const save=async(f,t)=>{document.querySelectorAll('#un button,#sv,#ob').forEach(b=>b.disabled=true);say('저장하는 중…');try{D=await GD.net.edit(tok,f);draw();say(t)}catch(e){err(e)}document.querySelectorAll('#un button,#sv,#ob').forEach(b=>b.disabled=false);scrollTo(0,0)};
 GD.KIND.forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>save(d=>{const t={s:0,x:0,n:{},w:{},m:{},...d.log?.[day()]};if(k=='t30')t.x=Math.max(t.x,t.s-({min:120,...d.set}).min*60)+1800;if(k!='t30')t.n={};if(k=='all'){t.s=0;t.x=0}t.u=[...(t.u||[]),GD.in.now()+' '+n];(d.log||={})[day()]=t;delete d.ask},n+': 풀었습니다. 딸 휴대폰의 막힌 화면은 잠시 뒤 저절로 열립니다.');$('un').append(b);
  const c=document.createElement('button');c.textContent=n;c.onclick=()=>{const p=$('p').value,r=$('r').value.trim();$('o').textContent='';if(p.length<6||!/^\d{6}$/.test(r)){$('m').textContent='암호와 여섯 자리 요청 번호를 넣어 주세요.';return}$('m').textContent=n+' 해제 번호:';$('o').textContent=GD.code(p,r,k)};$('k').append(c)});
-$('sv').onclick=()=>{const min=Math.min(600,Math.max(10,+$('m1').value||120)),max=Math.min(20,Math.max(1,+$('m2').value||2));save(d=>d.set={min,max},'제한을 바꿨습니다.')};
+$('sv').onclick=()=>{const min=Math.min(600,Math.max(10,+$('m1').value||120)),max=Math.min(20,Math.max(1,+$('m2').value||2));save(d=>d.set={on:lim().on,min,max},'제한을 바꿨습니다.')};
+$('ob').onclick=()=>{const c=lim();save(d=>d.set={...c,on:!c.on},c.on?'제한을 껐습니다.':'제한을 켰습니다.')};
 $('tb').onclick=async()=>{const t=$('t').value.trim();if(!t)return;say('연결하는 중…');$('tb').disabled=true;try{await GD.net.test(t);D=await GD.net.edit(t,()=>{});tok=t;localStorage.setItem(KEY,t);$('t').value='';draw();$('cn').open=!Object.keys(D.log||{}).length;say('연결했습니다.')}catch(e){err(e)}$('tb').disabled=false};
 $('qb').onclick=()=>{const p=$('pw').value;if(!$('qr').hidden){hide();return}if(p.length<6){say('암호를 6자 이상으로 정해 주세요.');scrollTo(0,0);return}
  const q=qrcode(0,'L');q.addData(location.href.replace(/dad\.html.*$/,'')+'#'+new URLSearchParams({k:tok,p}));q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true});$('qr').hidden=false;$('qb').textContent='QR 숨기기';clearTimeout(shut);shut=setTimeout(hide,180000)};
